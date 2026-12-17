@@ -1,0 +1,35 @@
+{
+  "name": "J.R. Carrozas",
+  "short_name": "App Carroza J.R.",
+  "description": "Sistema de Control de Flota J.R.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#001a70",
+  "theme_color": "#001a70",
+  "icons": [
+    {
+      "src": "./assets/img/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/img/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./assets/img/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./assets/img/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.R. — Control de Acceso Corporativo</title>
+
+<!-- CONFIGURACIÓN PWA -->
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./assets/img/icons/apple-touch-icon.png">
+<meta name="theme-color" content="#1e293b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/pages/index.css?v=14.0">
+</head>
+<body>
+
+<!-- ── MODAL VERIFICAR ADMIN (clic en logo) ── -->
+<div class="modal" id="modal-verificar-admin">
+    <div class="modal-logo-box" style="max-width:320px;">
+        <h2>🔐 Acceso Administrador</h2>
+        <p>Ingresa tus credenciales para cambiar el logo</p>
+        <input type="text"     id="va-usuario"  placeholder="Usuario admin" autocomplete="off" style="margin-bottom:10px;">
+        <input type="password" id="va-password" placeholder="Contraseña"   autocomplete="off">
+        <div id="va-error" style="color:#e11d48;font-size:13px;background:#fff1f2;padding:10px;border-radius:10px;margin-bottom:10px;display:none;"></div>
+        <div style="display:flex;gap:10px;margin-top:4px;">
+            <button class="btn btn-gris"  onclick="cerrarVerificarAdmin()" style="flex:1;margin-top:0;font-size:13px;">Cancelar</button>
+            <button class="btn btn-azul"  id="btn-va-confirmar" onclick="verificarAdmin()" style="flex:2;margin-top:0;">✅ VERIFICAR</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── MODAL CAMBIAR LOGO ── -->
+<div class="modal" id="modal-logo">
+    <div class="modal-logo-box">
+        <h2>🖼️ Logo de la App</h2>
+        <p>Sube una imagen — se guarda en el servidor y es visible para todos.</p>
+        <div class="logo-preview-wrap" id="logo-preview-wrap">
+            <span>JR</span>
+        </div>
+        <div id="logo-estado" style="font-size:13px;margin-bottom:10px;display:none;padding:8px 12px;border-radius:10px;"></div>
+        <button class="upload-logo-btn" onclick="document.getElementById('input-logo').click()">
+            📁 Seleccionar imagen
+        </button>
+        <input type="file" id="input-logo" accept="image/*" hidden onchange="previsualizarLogo(this)">
+        <div style="display:flex;gap:10px;margin-top:4px;">
+            <button class="btn btn-gris" onclick="resetearLogo()" style="flex:1;margin-top:0;font-size:13px;">🗑️ Quitar logo</button>
+            <button class="btn btn-azul" onclick="guardarLogo()" id="btn-guardar-logo" style="flex:2;margin-top:0;">✅ GUARDAR</button>
+        </div>
+        <button class="btn btn-gris" onclick="document.getElementById('modal-logo').classList.remove('open')" style="margin-top:8px;">Cancelar</button>
+    </div>
+</div>
+
+<!-- ── LOGIN ── -->
+<div class="login-card">
+    <div class="logo" id="logo-box" onclick="intentarCambiarLogo()" title="Admin: clic para cambiar logo">
+        <span id="logo-texto">JR</span>
+        <div class="logo-hint">✏️ Cambiar<br>logo</div>
+    </div>
+
+    <h2 id="saludo-dinamico">Bienvenido</h2>
+    <span class="txt-bienvenida">Bienvenido a la App Salida de carrozas</span>
+
+    <div class="reloj-interno">
+        <span class="reloj-fecha" id="display-fecha">...</span>
+        <span class="reloj-hora" id="display-hora">00:00:00</span>
+    </div>
+
+    <input type="text"     id="user" placeholder="Usuario o Cédula">
+    <input type="password" id="pass" placeholder="Contraseña">
+    <button class="btn btn-azul" id="btn-login" onclick="login()">INGRESAR AL SISTEMA</button>
+    <span class="link-reg" onclick="abrirRegistro()">¿No tienes cuenta? Regístrate aquí</span>
+    <div id="error-msg"></div>
+</div>
+
+<!-- CREDITOS -->
+<div class="creditos-footer">
+    Diseñado y creado por Zaider J Buitrago A
+</div>
+
+<!-- ── BARRA INSTALAR PWA ── -->
+<div id="pwa-install-bar">
+    <div class="pwa-install-title">📱 Instalar App J.R. Carrozas</div>
+    <div class="pwa-install-sub">Accede más rápido desde tu pantalla de inicio</div>
+    <div class="pwa-btns">
+        <button class="btn-pwa-cerrar"   onclick="ocultarBarraPWA()">Ahora no</button>
+        <button class="btn-pwa-instalar" onclick="instalarPWA()">⬇️ INSTALAR</button>
+    </div>
+</div>
+
+<!-- ── MODAL INSTRUCCIONES MANUALES PWA ── -->
+<div class="modal" id="modal-pwa-manual">
+    <div class="modal-box">
+        <h2>📱 Instalar App</h2>
+        <p>Tu navegador no soporta instalación automática.<br>Sigue estos pasos:</p>
+        <div class="pwa-pasos" id="pwa-pasos-contenido"></div>
+        <button class="btn btn-azul" onclick="document.getElementById('modal-pwa-manual').classList.remove('open')" style="margin-top:4px;">
+            Entendido ✓
+        </button>
+    </div>
+</div>
+
+<!-- ── MODAL REGISTRO ── -->
+<div class="modal" id="modal-registro">
+    <div class="modal-box">
+        <h2>Crear Cuenta Nueva</h2>
+        <p>Completa tus datos de acceso</p>
+        <input type="text"     id="r-nombre"   placeholder="Nombre Completo *">
+        <input type="text"     id="r-usuario"  placeholder="Cédula (Usuario) *">
+        <input type="text"     id="r-telefono" placeholder="Teléfono">
+        <input type="password" id="r-password" placeholder="Contraseña *">
+        <select id="r-rol">
+            <option value="">— Selecciona tu Rol —</option>
+            <option value="conductor">Conductor</option>
+            <option value="coordinador">Coordinador</option>
+            <option value="gestor_flota">Gestor de Flotas JR</option>
+            <option value="admin">Administrador</option>
+        </select>
+        <select id="r-regional" onchange="onCambioRegional()">
+            <option value="">— Selecciona tu Regional —</option>
+            <option value="Tolima Sur">Tolima Sur</option>
+            <option value="Valle Sur">Valle Sur</option>
+            <option value="Antioquia">Antioquia</option>
+            <option value="Tolima Norte">Tolima Norte</option>
+            <option value="Valle Centro">Valle Centro</option>
+            <option value="Valle Centro Palmira">Valle Centro Palmira</option>
+            <option value="Risaralda">Risaralda</option>
+            <option value="Caldas">Caldas</option>
+            <option value="Quindío">Quindío</option>
+            <option value="Valle Norte">Valle Norte</option>
+        </select>
+        <div class="separador"></div>
+        <div class="carroza-badge" id="carroza-badge">
+            <span id="carroza-badge-texto">🚗</span>
+            <button class="btn-limpiar" onclick="limpiarCarroza()">✕</button>
+        </div>
+        <button class="btn-carroza" id="btn-agregar-carroza" onclick="abrirModalCarroza()">
+            🚗 Agregar mi Carroza (opcional)
+        </button>
+        <input type="hidden" id="r-placa">
+        <input type="hidden" id="r-placa-nueva">
+        <input type="hidden" id="r-modelo-nuevo">
+        <div class="separador"></div>
+
+        <!-- ── ACEPTACIÓN POLÍTICA DE TRATAMIENTO DE DATOS ── -->
+        <div class="politica-check-row">
+            <input type="checkbox" id="r-acepta-datos">
+            <label for="r-acepta-datos">
+                He leído y acepto la
+                <a onclick="abrirPolitica(event)">Política de Tratamiento de Datos Personales</a>
+                de Jardines del Renacer. Entiendo que esta autorización aplica aunque sea colaborador de la empresa.
+            </label>
+        </div>
+
+        <button class="btn btn-verde" id="btn-registrar" onclick="ejecutarRegistro()">REGISTRARME</button>
+        <button class="btn btn-gris"  onclick="cerrarRegistro()">← Volver al inicio</button>
+    </div>
+</div>
+
+<!-- ── MODAL CARROZA ── -->
+<div class="modal" id="modal-carroza">
+    <div class="modal-box">
+        <h2>🚗 Tu Carroza</h2>
+        <p>Selecciona la tuya o registra una nueva</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px;">
+            <button id="tab-existente" class="tab-btn activo"  onclick="switchTab('existente')">📋 Ya existe</button>
+            <button id="tab-nueva"     class="tab-btn inactivo" onclick="switchTab('nueva')">➕ Es nueva</button>
+        </div>
+        <div id="panel-existente">
+            <label style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;display:block;margin-bottom:6px;">Selecciona tu placa</label>
+            <select id="sel-placa-existente" style="margin-bottom:0;">
+                <option value="">Selecciona primero tu regional...</option>
+            </select>
+        </div>
+        <div id="panel-nueva" style="display:none;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                    <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;display:block;margin-bottom:4px;">Placa *</label>
+                    <input type="text" id="n-placa" placeholder="PFO-147" style="text-transform:uppercase;margin-bottom:0;">
+                </div>
+                <div>
+                    <label style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase;display:block;margin-bottom:4px;">Modelo *</label>
+                    <input type="text" id="n-modelo" placeholder="Sprinter" style="margin-bottom:0;">
+                </div>
+            </div>
+            <p style="font-size:11px;color:#94a3b8;margin-top:10px;margin-bottom:0;">
+                ⚠️ La carroza quedará registrada en el sistema con tu regional.
+            </p>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:18px;">
+            <button onclick="cerrarModalCarroza()" style="flex:1;padding:12px;border:1.5px solid #e2e8f0;border-radius:10px;background:white;color:#64748b;font-weight:700;cursor:pointer;font-family:inherit;">Cancelar</button>
+            <button id="btn-confirmar-carroza" onclick="confirmarCarroza()" style="flex:2;padding:12px;border:none;border-radius:10px;background:#004a99;color:white;font-weight:800;cursor:pointer;font-family:inherit;">CONFIRMAR</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── MODAL POLÍTICA DE TRATAMIENTO DE DATOS ── -->
+<div class="modal" id="modal-politica">
+    <div class="modal-box" style="max-width:440px;">
+        <h2>📄 Política de Tratamiento de Datos</h2>
+        <p>Jardines del Renacer — J.R. Carrozas</p>
+        <div class="politica-texto">
+            <div class="politica-aviso">
+                ⚠️ Texto base sujeto a revisión del área jurídica / Talento Humano de Jardines del Renacer antes de su publicación definitiva.
+            </div>
+
+            <h3>1. Responsable del tratamiento</h3>
+            <p>Jardines del Renacer, a través del área de Parque Automotor y Servicios, es responsable del tratamiento de los datos personales que usted registra en el sistema J.R. Carrozas.</p>
+
+            <h3>2. ¿Por qué se pide esta autorización si soy colaborador?</h3>
+            <p>La relación laboral no sustituye la autorización para el tratamiento de datos personales. La Ley 1581 de 2012 (Habeas Data) exige una autorización previa, expresa e informada, independientemente de si el titular es cliente, colaborador o contratista.</p>
+
+            <h3>3. Datos que se recolectan</h3>
+            <p>Nombre, cédula, teléfono, rol y regional; datos operativos de cada servicio (origen, destino, kilometraje, fotos, firma digital); y datos del vehículo asignado.</p>
+
+            <h3>4. Finalidad</h3>
+            <p>Gestionar el uso de la flota de carrozas: control de salidas y llegadas, combustible, mantenimiento, inspección vehicular y trazabilidad de cada servicio prestado, incluyendo la identificación del conductor responsable de cada registro.</p>
+
+            <h3>5. Derechos del titular</h3>
+            <p>Usted puede conocer, actualizar, rectificar sus datos y revocar esta autorización en cualquier momento, solicitándolo al área de Parque Automotor y Servicios o a Talento Humano de Jardines del Renacer.</p>
+
+            <h3>6. Vigencia</h3>
+            <p>Los datos se conservarán mientras dure la relación laboral y durante el tiempo adicional que exijan las obligaciones legales o contractuales aplicables.</p>
+        </div>
+        <button class="btn btn-azul" onclick="document.getElementById('modal-politica').classList.remove('open')" style="margin-top:14px;">
+            Cerrar
+        </button>
+    </div>
+</div>
+
+<script src="assets/js/core/config.js?v=14.0"></script>
+<script src="assets/js/core/db.js?v=14.0"></script>
+<script src="assets/js/pages/index.1.js?v=14.0"></script>
+
+<!-- ── SERVICE WORKER + PWA INSTALL ── -->
+<script src="assets/js/pages/index.2.js?v=14.0"></script>
+
+</body>
+</html>

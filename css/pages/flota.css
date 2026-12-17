@@ -1,0 +1,111 @@
+/* J.R. Carrozas — estilos de flota.html (extraídos del HTML sin cambios) */
+        :root { --azul: #001a70; --celeste: #e3f2fd; --blanco: #ffffff; --gris-texto: #64748b; --amarillo: #f59e0b; --verde: #10b981; --rojo: #ef4444; --naranja: #f97316; }
+        body { background-color: var(--celeste); font-family: 'DM Sans', sans-serif; margin: 0; padding: 20px; color: #1e293b; }
+        .container { max-width: 1200px; margin: auto; }
+        .nav-header { display: flex; justify-content: flex-start; margin-bottom: 20px; }
+        .btn-volver { text-decoration: none; color: var(--azul); font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 5px; transition: 0.3s; }
+        .btn-volver:hover { opacity: 0.7; }
+
+        /* ── FORMULARIO PRINCIPAL ── */
+        .card-form { background: var(--blanco); padding: 25px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 30px; border-top: 5px solid var(--azul); }
+        .card-form.edit-mode { border-top-color: var(--amarillo); background: #fffcf5; }
+        h2 { color: var(--azul); margin-top: 0; font-size: 18px; text-transform: uppercase; margin-bottom: 20px; border-bottom: 2px solid var(--celeste); padding-bottom: 10px; }
+        .grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
+        .form-group { display: flex; flex-direction: column; }
+        .full-width { grid-column: 1 / -1; }
+        label { font-size: 11px; font-weight: 700; color: var(--gris-texto); margin-bottom: 5px; text-transform: uppercase; }
+        input, select, textarea { padding: 10px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-family: inherit; font-size: 14px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--azul); }
+        .btn-primario { background: var(--azul); color: white; border: none; padding: 15px; border-radius: 12px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 20px; transition: 0.3s; font-family: inherit; font-size: 14px; }
+        .btn-primario:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-cancelar { background: #fee2e2; color: #991b1b; border: none; padding: 10px; border-radius: 10px; font-weight: 700; cursor: pointer; margin-top: 10px; width: 100%; display: none; font-family: inherit; font-size: 13px; }
+
+        /* ── TABLA INVENTARIO ── */
+        .lista-carros { background: var(--blanco); border-radius: 20px; padding: 20px; overflow-x: auto; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+        th { text-align: left; font-size: 10px; color: var(--gris-texto); padding: 12px; border-bottom: 2px solid var(--celeste); text-transform: uppercase; }
+        td { padding: 12px; font-size: 12px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        .tag { padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: bold; text-transform: uppercase; }
+        .tag-disponible { background: #ecfdf5; color: #10b981; }
+        .tag-taller     { background: #fef2f2; color: #ef4444; }
+        .tag-servicio   { background: #eff6ff; color: #3b82f6; }
+
+        .btn-edit { background: var(--celeste); color: var(--azul); border: none; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 11px; transition: 0.2s; font-family: inherit; margin-right: 4px; }
+        .btn-edit:hover { background: var(--azul); color: white; }
+
+        /* ── BOTÓN PRÉSTAMO ── */
+        .btn-prestamo { background: #fff7ed; color: var(--naranja); border: 1.5px solid #fed7aa; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 11px; transition: 0.2s; font-family: inherit; }
+        .btn-prestamo:hover { background: var(--naranja); color: white; border-color: var(--naranja); }
+        .btn-devolver { background: #ecfdf5; color: var(--verde); border: 1.5px solid #a7f3d0; padding: 6px 10px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 11px; transition: 0.2s; font-family: inherit; }
+        .btn-devolver:hover { background: var(--verde); color: white; border-color: var(--verde); }
+
+        /* ── BADGE INTERCAMBIO ── */
+        .badge-intercambio {
+            display: inline-block; font-size: 10px; font-weight: 700;
+            background: #fff7ed; color: var(--naranja);
+            border: 1px solid #fed7aa; padding: 2px 7px;
+            border-radius: 6px; margin-top: 3px; white-space: nowrap;
+        }
+
+        /* ── MODAL PRÉSTAMO ── */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.45); z-index: 1000;
+            align-items: center; justify-content: center;
+        }
+        .modal-overlay.activo { display: flex; }
+        .modal-box {
+            background: var(--blanco); border-radius: 20px;
+            padding: 28px; width: 100%; max-width: 480px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            border-top: 5px solid var(--naranja);
+            animation: popIn 0.2s ease;
+        }
+        @keyframes popIn { from { transform: scale(0.93); opacity:0; } to { transform: scale(1); opacity:1; } }
+        .modal-titulo {
+            font-size: 16px; font-weight: 800; color: var(--azul);
+            margin-bottom: 6px;
+        }
+        .modal-subtitulo {
+            font-size: 12px; color: var(--gris-texto); margin-bottom: 20px;
+        }
+        .modal-label { font-size: 11px; font-weight: 700; color: var(--gris-texto); text-transform: uppercase; margin-bottom: 5px; display: block; }
+        .modal-select, .modal-input {
+            width: 100%; padding: 11px 12px; border: 1.5px solid #e2e8f0;
+            border-radius: 10px; font-family: inherit; font-size: 14px;
+            margin-bottom: 14px; background: #f8fafc;
+        }
+        .modal-select:focus, .modal-input:focus { outline: none; border-color: var(--naranja); background: white; }
+        .modal-info-sede {
+            background: #fff7ed; border: 1.5px solid #fed7aa; border-radius: 10px;
+            padding: 10px 14px; font-size: 12px; color: #92400e;
+            margin-bottom: 16px; display: none;
+        }
+        .modal-btns { display: flex; gap: 10px; margin-top: 4px; }
+        .modal-btn-ok {
+            flex: 1; padding: 13px; background: var(--naranja); color: white;
+            border: none; border-radius: 12px; font-weight: 800; font-size: 14px;
+            cursor: pointer; font-family: inherit; transition: 0.2s;
+        }
+        .modal-btn-ok:disabled { opacity: 0.5; cursor: not-allowed; }
+        .modal-btn-cancelar {
+            flex: 1; padding: 13px; background: #f1f5f9; color: var(--gris-texto);
+            border: none; border-radius: 12px; font-weight: 800; font-size: 14px;
+            cursor: pointer; font-family: inherit; transition: 0.2s;
+        }
+        .modal-btn-cancelar:hover { background: #e2e8f0; }
+
+        /* ── MODAL DEVOLUCIÓN ── */
+        .modal-box.devolucion { border-top-color: var(--verde); }
+        .modal-btn-ok.devolucion { background: var(--verde); }
+
+        /* ── FILTRO SEDE ── */
+        .filtros-wrap { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+        .filtro-select-flota {
+            padding: 9px 12px; border: 1.5px solid #e2e8f0; border-radius: 10px;
+            font-family: inherit; font-size: 13px; background: #f8fafc; cursor: pointer;
+        }
+        .filtro-select-flota:focus { outline: none; border-color: var(--azul); }
+        .badge-total-flota { background: var(--celeste); color: var(--azul); font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 8px; align-self: center; }
+    

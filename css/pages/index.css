@@ -1,0 +1,195 @@
+/* J.R. Carrozas — estilos de index.html (extraídos del HTML sin cambios) */
+:root {
+    --azul: #004a99; --azul-cielo: #e3f2fd; --blanco: #ffffff;
+    --texto: #1a3a6d; --exito: #10b981;
+}
+body {
+    background: linear-gradient(135deg, var(--azul-cielo) 0%, #bbdefb 100%);
+    font-family: 'DM Sans', sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 100vh; margin: 0;
+}
+.login-card {
+    background: var(--blanco); padding: 40px 30px; border-radius: 32px;
+    width: 100%; max-width: 360px;
+    box-shadow: 0 25px 50px rgba(0,74,153,0.15);
+    text-align: center;
+}
+.logo {
+    width: 70px; height: 70px; background: var(--azul); border-radius: 20px;
+    margin: 0 auto 15px; display: flex; align-items: center; justify-content: center;
+    color: white; font-size: 26px; font-weight: 800; transform: rotate(-5deg);
+    box-shadow: 0 10px 20px rgba(0,74,153,0.2);
+    overflow: hidden; cursor: pointer; position: relative;
+}
+.logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 20px; }
+.logo-hint {
+    display: none; position: absolute; inset: 0; background: rgba(0,0,0,0.55);
+    border-radius: 20px; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; color: white; text-align: center;
+    line-height: 1.3;
+}
+.logo:hover .logo-hint { display: flex; }
+
+h2#saludo-dinamico { color: var(--texto); font-size: 24px; margin-bottom: 5px; font-weight: 700; line-height: 1.2; }
+.txt-bienvenida { color: #64748b; font-size: 14px; margin-bottom: 15px; font-weight: 500; display: block; }
+.reloj-interno {
+    background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 18px;
+    padding: 12px; margin-bottom: 25px;
+}
+.reloj-fecha { color: #64748b; font-size: 11px; font-weight: 700; text-transform: uppercase; display: block; letter-spacing: 0.5px; }
+.reloj-hora { color: var(--azul); font-size: 19px; font-weight: 800; display: block; margin-top: 3px; }
+
+.creditos-footer {
+    margin-top: 25px; font-size: 11px; color: var(--azul); opacity: 0.7;
+    font-weight: 600; text-align: center; letter-spacing: 0.3px;
+}
+
+.modal-logo-box {
+    background: white; padding: 28px 24px; border-radius: 28px;
+    width: 92%; max-width: 360px; text-align: center;
+}
+.modal-logo-box h2 { font-size: 18px; color: var(--texto); margin-bottom: 6px; }
+.modal-logo-box p  { font-size: 13px; color: #64748b; margin-bottom: 18px; }
+.logo-preview-wrap {
+    width: 100px; height: 100px; border-radius: 20px; margin: 0 auto 16px;
+    overflow: hidden; background: var(--azul); display: flex;
+    align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(0,74,153,0.2);
+}
+.logo-preview-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.logo-preview-wrap span { color: white; font-size: 30px; font-weight: 900; }
+.upload-logo-btn {
+    width: 100%; padding: 13px; border: 2px dashed #cbd5e1; border-radius: 12px;
+    background: #f8fafc; color: #64748b; font-weight: 700; font-size: 14px;
+    cursor: pointer; font-family: inherit; transition: 0.2s; margin-bottom: 12px;
+}
+.upload-logo-btn:hover { border-color: var(--azul); color: var(--azul); background: #f0f7ff; }
+
+input, select {
+    width: 100%; padding: 15px; margin-bottom: 12px;
+    border: 1.5px solid #e2e8f0; border-radius: 14px;
+    background: #f8fafc; box-sizing: border-box;
+    outline: none; font-size: 15px; font-family: inherit; transition: 0.2s;
+}
+input:focus, select:focus { border-color: var(--azul); background: white; }
+.btn {
+    width: 100%; padding: 16px; border: none; border-radius: 14px;
+    font-weight: 700; font-size: 16px; cursor: pointer; transition: 0.2s;
+    margin-top: 5px; box-shadow: 0 8px 15px rgba(0,74,153,0.2);
+}
+.btn-azul  { background: var(--azul);  color: white; }
+.btn-verde { background: var(--exito); color: white; }
+.btn-gris  { background: transparent; color: #94a3b8; border: 1.5px solid #e2e8f0; box-shadow: none; margin-top: 8px; }
+.btn:disabled { background: #94a3b8; cursor: not-allowed; }
+.link-reg { color: var(--azul); font-weight: 700; cursor: pointer; display: block; margin-top: 20px; font-size: 14px; }
+#error-msg { color: #e11d48; font-size: 13px; margin-top: 12px; display: none; background: #fff1f2; padding: 10px; border-radius: 10px; }
+
+.modal {
+    display: none; position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,74,153,0.3); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center;
+}
+.modal.open { display: flex; }
+.modal-box {
+    background: white; padding: 28px 24px; border-radius: 28px;
+    width: 92%; max-width: 400px; max-height: 92vh; overflow-y: auto;
+    text-align: center;
+}
+.modal-box h2 { font-size: 20px; color: var(--texto); margin-bottom: 4px; }
+.modal-box p  { font-size: 13px; color: #64748b; margin-bottom: 18px; }
+
+.carroza-badge {
+    display: none; background: #ecfdf5; border: 1.5px solid #6ee7b7;
+    border-radius: 10px; padding: 10px 14px; margin-bottom: 10px;
+    text-align: left; font-size: 13px; color: #065f46; font-weight: 600;
+    align-items: center; justify-content: space-between;
+}
+.btn-limpiar { background: none; border: none; color: #ef4444; font-size: 16px; cursor: pointer; padding: 0; }
+.btn-carroza {
+    width: 100%; padding: 13px; border: 2px dashed #cbd5e1; border-radius: 12px;
+    background: #f8fafc; color: #64748b; font-weight: 700; font-size: 14px;
+    cursor: pointer; font-family: inherit; transition: 0.2s;
+}
+.btn-carroza:hover { border-color: var(--azul); color: var(--azul); background: #f0f7ff; }
+.separador { border-top: 1.5px solid #e2e8f0; margin: 14px 0; }
+
+.tab-btn {
+    padding: 11px; border-radius: 10px; font-weight: 700; font-size: 13px;
+    cursor: pointer; font-family: inherit; transition: 0.2s;
+}
+.tab-btn.activo   { border: 2px solid #004a99; background: #004a99; color: white; }
+.tab-btn.inactivo { border: 2px solid #e2e8f0; background: #f8fafc; color: #64748b; }
+
+.logo-spinner {
+    width: 70px; height: 70px; border-radius: 20px; margin: 0 auto 15px;
+    background: #e2e8f0; display: flex; align-items: center; justify-content: center;
+    animation: pulse 1.5s ease-in-out infinite; transform: rotate(-5deg);
+}
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+/* ── POLÍTICA DE TRATAMIENTO DE DATOS ── */
+.politica-check-row {
+    display: flex; align-items: flex-start; gap: 10px;
+    text-align: left; background: #f8fafc; border: 1.5px solid #e2e8f0;
+    border-radius: 14px; padding: 13px 14px; margin-bottom: 14px;
+}
+.politica-check-row input[type="checkbox"] {
+    width: 18px; height: 18px; min-width: 18px; margin: 2px 0 0 0;
+    accent-color: var(--azul); cursor: pointer;
+}
+.politica-check-row label {
+    font-size: 12.5px; color: #475569; line-height: 1.5; cursor: pointer;
+}
+.politica-check-row a {
+    color: var(--azul); font-weight: 700; text-decoration: underline; cursor: pointer;
+}
+.politica-texto {
+    text-align: left; font-size: 13px; color: #334155; line-height: 1.6;
+}
+.politica-texto h3 {
+    font-size: 13.5px; color: var(--texto); margin: 16px 0 6px; font-weight: 700;
+}
+.politica-texto h3:first-child { margin-top: 0; }
+.politica-texto p { margin: 0 0 8px; }
+.politica-texto .politica-aviso {
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
+    padding: 10px 12px; font-size: 11.5px; color: #1e40af; margin-bottom: 14px;
+}
+
+/* ── BOTÓN INSTALAR PWA ── */
+#pwa-install-bar {
+    display: none;
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: white; border-radius: 20px; padding: 14px 20px;
+    box-shadow: 0 8px 30px rgba(0,74,153,0.25);
+    z-index: 9999; width: 90%; max-width: 340px;
+    flex-direction: column; align-items: center; gap: 10px;
+    border: 1.5px solid #e2e8f0;
+}
+#pwa-install-bar.visible { display: flex; }
+.pwa-install-title { font-size: 13px; font-weight: 700; color: #1a3a6d; text-align: center; }
+.pwa-install-sub   { font-size: 11px; color: #64748b; text-align: center; margin-top: -6px; }
+.pwa-btns { display: flex; gap: 8px; width: 100%; }
+.btn-pwa-instalar {
+    flex: 2; padding: 12px; border: none; border-radius: 12px;
+    background: #004a99; color: white; font-weight: 700; font-size: 14px;
+    cursor: pointer; font-family: inherit;
+}
+.btn-pwa-cerrar {
+    flex: 1; padding: 12px; border: 1.5px solid #e2e8f0; border-radius: 12px;
+    background: white; color: #94a3b8; font-weight: 700; font-size: 13px;
+    cursor: pointer; font-family: inherit;
+}
+/* Modal instrucciones manuales */
+.pwa-pasos { text-align: left; margin: 12px 0; }
+.pwa-paso  {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13px; color: #334155; margin-bottom: 10px; line-height: 1.4;
+}
+.pwa-paso-num {
+    background: #004a99; color: white; border-radius: 50%;
+    width: 22px; height: 22px; min-width: 22px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800;
+}

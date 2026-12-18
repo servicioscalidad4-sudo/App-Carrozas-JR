@@ -36,7 +36,7 @@
 //       plano por si acaso). Así la app abre rápido siempre, con o sin
 //       buena señal.
 
-const CACHE_NAME = 'jr-carrozas-v26'; // v14.0 (edición MySQL): se sube para que todos los celulares recojan la versión nueva.
+const CACHE_NAME = 'jr-carrozas-v27'; // v14.0 (edición MySQL): se sube para que todos los celulares recojan la versión nueva.
 const NETWORK_TIMEOUT_MS = 3000; // si la red no responde en 3s, usar caché
 
 // Lista de archivos para funcionar offline (generada por la reestructuración v14.0: páginas + assets/css + assets/js)
@@ -137,7 +137,7 @@ self.addEventListener('activate', event => {
     caches.keys()
       .then(cacheNames => Promise.all(
         cacheNames.map(cacheName => {
-          if (cacheName !== CACHE_NAME) {
+          if (cacheName.indexOf('jr-carrozas-') === 0 && cacheName !== CACHE_NAME) {   // solo borra cachés de ESTA app (el dominio puede alojar otras)
             console.log('🧹 Borrando caché antigua:', cacheName);
             return caches.delete(cacheName);
           }

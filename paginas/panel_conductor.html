@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.R. — Panel Conductor</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/pages/panel_conductor.css?v=14.0">
+</head>
+<body>
+
+    <div class="push-overlay" id="push-overlay" onclick="ignorarPush()"></div>
+
+    <div class="push-notif" id="push-notif">
+        <div class="push-barra-top"></div>
+        <div class="push-header">
+            <div class="push-icono">🚗</div>
+            <div class="push-app-info">
+                <div class="push-app-name">J.R. Carrozas</div>
+                <div class="push-app-sub">Nueva Solicitud de Apoyo</div>
+            </div>
+        </div>
+        <div class="push-titulo" id="push-titulo">🤝 Solicitud de Apoyo</div>
+        <div class="push-body"   id="push-body">Tienes una nueva solicitud.</div>
+        <div class="push-aceptada-banner" id="push-aceptada-banner">✅ Un compañero ya aceptó este servicio</div>
+        <div class="push-acciones">
+            <button class="push-btn-ver"    id="push-btn-ver"    onclick="verSolicitud()">👀 VER SOLICITUD</button>
+            <button class="push-btn-cerrar" id="push-btn-cerrar" onclick="ignorarPush()">Ignorar</button>
+        </div>
+    </div>
+
+    <div class="modal-carroza" id="modal-carroza">
+        <div class="modal-box-carroza">
+            <h2>🚗 Mi Carroza</h2>
+            <p>Selecciona tu carroza asignada</p>
+            <select id="sel-nueva-carroza">
+                <option value="">Cargando flota...</option>
+            </select>
+            <div class="modal-btns">
+                <button class="btn-cancelar-modal" onclick="cerrarModalCarroza()">Cancelar</button>
+                <button class="btn-confirmar-modal" id="btn-confirmar-carroza" onclick="confirmarCambioCarroza()">CONFIRMAR</button>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-brand">
+            <div class="header-logo">🚗</div>
+            <div>
+                <div class="header-txt">J.R. CARROZAS</div>
+                <div class="header-sub">PANEL CONDUCTOR</div>
+            </div>
+        </div>
+        <button onclick="cerrarSesion()" class="btn-salir">⏻ Salir</button>
+    </header>
+
+    <div class="welcome-box">
+        <h1 id="txt-conductor">Hola...</h1>
+        <p>Panel de Servicios y Reportes</p>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-titulo">🚗 Mi Carroza Asignada</span>
+        </div>
+        <div id="mi-carroza-info" class="empty-state">Cargando...</div>
+    </div>
+
+    <div class="menu-grid">
+        <a href="registro_salida.html" class="card-menu">
+            <i>🚚</i><span>Nueva Salida</span>
+        </a>
+        <a href="registro_llegada.html" class="card-menu">
+            <i>🏁</i><span>Llegadas</span>
+        </a>
+        <a href="inspeccion.html" class="card-menu">
+            <i>📋</i><span>Inspección Vehicular</span>
+        </a>
+        <a href="reporte_averia.html" class="card-menu">
+            <i>⚠️</i><span>Reportar Avería</span>
+        </a>
+        <a href="solicitud_apoyo.html" class="card-menu especial">
+            <div id="badge-apoyo" class="badge-num">0</div>
+            <i>🤝</i>
+            <span>Solicitudes de Apoyo</span>
+            <span id="badge-texto" style="display:none; font-size:10px; color:#10b981; font-weight:800;"></span>
+        </a>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-titulo">📋 Mis Salidas Recientes</span>
+            <a href="mis_salidas.html" class="btn-ver-todo">VER TODO</a>
+        </div>
+        <table><tbody id="tabla-salidas">
+            <tr><td colspan="3" class="empty-state">Cargando salidas...</td></tr>
+        </tbody></table>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-titulo">⚠️ Mis Averías Reportadas</span>
+            <a href="mis_averias.html" class="btn-ver-todo">VER TODO</a>
+        </div>
+        <table><tbody id="tabla-averias">
+            <tr><td colspan="3" class="empty-state">Cargando reportes...</td></tr>
+        </tbody></table>
+    </div>
+
+    <div class="panel">
+        <div class="panel-header">
+            <span class="panel-titulo">🚗 Estado de Flota</span>
+        </div>
+        <table><tbody id="tabla-monitor">
+            <tr><td colspan="3" class="empty-state">Cargando flota...</td></tr>
+        </tbody></table>
+    </div>
+
+    <div class="footer-panel">
+        <div class="footer-label">Diseñado &amp; Desarrollado por</div>
+        <div class="footer-name">Zaider J. Buitrago A.</div>
+        <div class="footer-copy">J.R. CARROZAS © 2026</div>
+    </div>
+
+<script src="../assets/js/core/config.js?v=14.0"></script>
+<script src="../assets/js/core/db.js?v=14.0"></script>
+<script src="../assets/js/core/push-subscribe.js?v=14.0"></script>
+<script src="../assets/js/pages/panel_conductor.js?v=14.0"></script>
+
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.R. — Panel Coordinador</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/pages/panel_coordinador.css?v=14.0">
+</head>
+<body>
+
+    <!-- ── SISTEMA DE NOTIFICACIÓN PUSH ── -->
+    <div class="push-overlay" id="push-overlay" onclick="cerrarPush()"></div>
+    <div class="push-notif" id="push-notif">
+        <div class="push-barra-top"></div>
+        <div class="push-header">
+            <div class="push-icono">🤝</div>
+            <div class="push-app-info"><div class="push-app-name">J.R. Carrozas</div></div>
+        </div>
+        <div class="push-titulo" id="push-titulo">Nueva Solicitud</div>
+        <div class="push-body" id="push-body">Se requiere apoyo en tu regional.</div>
+        <button class="push-btn-ver" onclick="window.location.href='solicitud_apoyo.html'">VER SOLICITUDES</button>
+        <button onclick="cerrarPush()" style="width:100%; margin-top:10px; background:transparent; border:none; color:#64748b; font-size:12px; cursor:pointer;">Cerrar</button>
+    </div>
+
+    <header>
+        <div class="logo-small">J.R. COORDINACIÓN</div>
+        <div class="header-acciones">
+            <!-- CAMPANA: notificaciones de la regional (cierre pendiente, averías, apoyo, tanqueos innecesarios) -->
+            <div class="campana-wrap" id="campana-wrap">
+                <button class="btn-campana" id="btn-campana" onclick="toggleCampana()" title="Notificaciones de tu regional">
+                    <span class="icono">🔔</span>
+                    <span class="badge-campana" id="badge-campana">0</span>
+                </button>
+                <div class="campana-dropdown" id="campana-dropdown">
+                    <div class="campana-dropdown-header">
+                        <span id="campana-titulo-regional">⚠️ Notificaciones</span>
+                        <span class="marcar-todas" onclick="marcarTodasLeidas(event)">Marcar todas ✓</span>
+                    </div>
+                    <div id="campana-lista">
+                        <div class="campana-vacio">Cargando...</div>
+                    </div>
+                </div>
+            </div>
+            <button onclick="cerrarSesion()" class="btn-salir">SALIR</button>
+        </div>
+    </header>
+
+    <div class="welcome-box">
+        <h1 id="txt-nombre">Hola...</h1>
+        <p>Panel de Servicios y Reportes Regionales</p>
+    </div>
+
+    <!-- ACCIÓN PRINCIPAL (ESPEJO MI CARROZA) -->
+    <div class="monitor-mini">
+        <h2>Gestión Regional</h2>
+        <div style="text-align:center; padding:10px 0;">
+            <div style="font-size:38px; margin-bottom:8px;">📤</div>
+            <div style="color:#64748b; font-size:13px; margin-bottom:15px;" id="txt-reg-desc">Cargando...</div>
+            <button onclick="window.location.href='crear_apoyo.html'" style="background:var(--azul); color:white; border:none; border-radius:12px; padding:12px 25px; font-weight:700; cursor:pointer;">+ Crear Solicitud de Apoyo</button>
+        </div>
+    </div>
+
+    <!-- GRID DE MENÚ -->
+    <div class="menu-conductor">
+        <a href="registro_salida.html" class="card-condu" style="border-color: var(--azul);"><i>🚚</i><span>Registrar Salida</span></a>
+        <a href="solicitud_apoyo.html" class="card-condu" style="border-color: var(--verde);">
+            <div id="badge-apoyo" class="badge-rojo">0</div>
+            <i>🤝</i><span>Ver Apoyos</span>
+        </a>
+        <a href="registro_llegada.html" class="card-condu"><i>🏁</i><span>Llegadas</span></a>
+        <a href="taller.html" class="card-condu"><i>🔧</i><span>Taller</span></a>
+        <a href="flota.html" class="card-condu"><i>🚗</i><span>Gestión Flota</span></a>
+        <a href="checklist_salida.html" class="card-condu"><i>📋</i><span>Checklists</span></a>
+        <a href="reporte_averia.html" class="card-condu"><i>⚠️</i><span>Reportar Avería</span></a>
+        <a href="tanqueo.html" class="card-condu" style="border-color: var(--naranja);">
+            <div id="badge-tanqueo" class="badge-rojo" onclick="event.preventDefault(); event.stopPropagation(); toggleCampana();" style="cursor:pointer;">0</div>
+            <i>⛽</i><span>Tanqueos</span>
+        </a>
+    </div>
+
+    <!-- LISTAS DE MONITOREO -->
+    <div class="monitor-mini">
+        <h2>Solicitudes de Apoyo <a href="solicitud_apoyo.html" class="btn-ver-todo">VER TODO</a></h2>
+        <table><tbody id="tabla-apoyos"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+    </div>
+
+    <div class="monitor-mini">
+        <h2>Averías en Regional <a href="mis_averias.html" class="btn-ver-todo">VER TODO</a></h2>
+        <table><tbody id="tabla-averias"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+    </div>
+
+    <div class="monitor-mini">
+        <h2>Traslados Recientes</h2>
+        <table><tbody id="tabla-traslados"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+    </div>
+
+    <!-- TANQUEOS RECIENTES -->
+    <div class="monitor-mini">
+        <h2>Tanqueos Recientes <a href="tanqueo.html" class="btn-ver-todo">VER TODO</a></h2>
+        <table><tbody id="tabla-tanqueos"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+    </div>
+
+    <div class="monitor-mini">
+        <h2>Estado de Flota General</h2>
+        <table><tbody id="tabla-flota"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="monitor-mini" style="text-align:center; margin-bottom:30px;">
+        <div style="font-size:10px; color:#94a3b8; font-weight:600; text-transform:uppercase;">Diseñado & Desarrollado por</div>
+        <div style="font-size:15px; font-weight:800; color:#001a70; margin-top:4px;">Zaider J. Buitrago A.</div>
+        <div style="font-size:10px; color:#a5b4fc; font-weight:700; margin-top:7px;">J.R. CARROZAS © 2026</div>
+    </div>
+
+<script src="../assets/js/core/config.js?v=14.0"></script>
+<script src="../assets/js/core/db.js?v=14.0"></script>
+<script src="../assets/js/core/push-subscribe.js?v=14.0"></script>
+<script src="../assets/js/pages/panel_coordinador.js?v=14.0"></script>
+</body>
+</html>

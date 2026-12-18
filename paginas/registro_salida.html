@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.R. — Registro de Salida Oficial</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/pages/registro_salida.css?v=14.0">
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2 id="saludo">CARGANDO PERFIL...</h2>
+        <p id="rol-info" style="opacity:0.8; font-size:11px; margin-top:4px;"></p>
+    </div>
+
+    <div class="content">
+
+        <!-- BANNER APOYO -->
+        <div id="banner-apoyo">🤝 SERVICIO DE APOYO DETECTADO: Los datos se han pre-cargado.</div>
+
+        <!-- BANNER MODO EDICIÓN -->
+        <div id="banner-edicion">
+            <div class="edit-titulo">✏️ MODO EDICIÓN ACTIVO</div>
+            <div class="edit-desc">
+                Se encontró un registro previo de salida para esta carroza.<br>
+                Al guardar, <strong>se actualizará</strong> el registro existente sin crear duplicados.
+            </div>
+            <div class="edit-id" id="edit-id-info"></div>
+        </div>
+
+        <!-- BANNER DUPLICADO -->
+        <div id="banner-duplicado">
+            <div class="dup-titulo">🚫 POSIBLE DUPLICADO DETECTADO</div>
+            <div class="dup-desc" id="dup-desc">
+                Ya existe un registro activo para esta placa. Si deseas corregir datos, usa el botón de edición.
+            </div>
+            <button class="dup-btn" onclick="activarModoEdicion()">✏️ EDITAR REGISTRO EXISTENTE</button>
+        </div>
+
+        <!-- ── RESPONSABLE ── -->
+        <div class="section-title">Datos de Responsable</div>
+        <div class="grid-2">
+            <div>
+                <label>Conductor</label>
+                <input type="text" id="conductor" readonly style="background:#eef5ff; font-weight:bold;">
+            </div>
+            <div>
+                <label>Regional</label>
+                <select id="regional" onchange="cargarPlacas()">
+                    <option value="Risaralda">Risaralda</option>
+                    <option value="Antioquia">Antioquia</option>
+                    <option value="Caldas">Caldas</option>
+                    <option value="Quindío">Quindío</option>
+                    <option value="Valle Norte">Valle Norte</option>
+                    <option value="Valle Centro">Valle Centro</option>
+                    <option value="Valle Sur">Valle Sur</option>
+                    <option value="C/ Marca">Cundinamarca</option>
+                    <option value="Tolima Norte">Tolima Norte</option>
+                    <option value="FUSA">Fusagasugá</option>
+                    <option value="COMODIN">Comodín</option>
+                    <option value="CARTAGO">Cartago</option>
+                    <option value="POPAYAN">Popayán</option>
+                    <option value="GARZON">Garzón</option>
+                    <option value="MEDELLIN">Medellín</option>
+                    <option value="NEIVA">Neiva</option>
+                    <option value="PALMIRA">Palmira</option>
+                    <option value="TULUA">Tuluá</option>
+                    <option value="BARRANQUILLA">Barranquilla</option>
+                    <option value="LIBANO">Líbano</option>
+                    <option value="GIRARDOT">Girardot</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- ── VEHÍCULO ── -->
+        <div class="section-title">Información del Vehículo</div>
+        <div class="grid-2">
+            <div>
+                <label>Placa Vehículo</label>
+                <select id="placa" onchange="alSeleccionarPlaca()">
+                    <option value="">Cargando flota...</option>
+                </select>
+            </div>
+            <div>
+                <label>Motivo Salida</label>
+                <select id="motivo" onchange="validarCompatibilidad()">
+                    <option value="Sepelio">Sepelio</option>
+                    <option value="Traslado Nacional">Traslado Nacional</option>
+                    <option value="Recogida De Cuerpo">Recogida De Cuerpo</option>
+                    <option value="Recogida Y traslado De Mascota">Recogida Y traslado De Mascota</option>
+                    <option value="Recogida y Traslado De Restos">Recogida y Traslado De Restos</option>
+                    <option value="Recogida De Cofres">Recogida De Cofres</option>
+                    <option value="Puesta En Velación">Puesta En Velación</option>
+                    <option value="Taller">Taller</option>
+                    <option value="Tramites Empresarial">Tramites Empresarial</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="alerta-vehiculo" id="alerta-vehiculo"></div>
+        <div class="alerta-vehiculo" id="alerta-combustible"></div>
+
+        <!-- ── 🆕 CHECKLIST DE SALIDA ── -->
+        <div id="bloque-checklist" style="display:none;">
+            <button type="button" class="btn-checklist" id="btn-checklist" onclick="abrirChecklist()">
+                <span id="checklist-icono">📋</span>
+                <span id="checklist-texto">Hacer Checklist de la Carroza</span>
+            </button>
+            <div class="checklist-estado" id="checklist-estado"></div>
+        </div>
+
+        <!-- ── KIT DE CARRETERA ── -->
+        <div class="section-title">🧰 Kit de Carretera</div>
+        <div class="kit-selector" id="kit-selector">
+            <label class="kit-opcion" id="kit-completo" onclick="seleccionarKit('completo')">
+                <input type="radio" name="kit" value="completo">
+                <div class="kit-icono">✅</div>
+                <div class="kit-texto">
+                    <div class="kit-titulo">Completo — Todo en orden</div>
+                    <div class="kit-desc">Kit reglamentario y extintor vigentes</div>
+                </div>
+                <div class="kit-check" id="check-completo"></div>
+            </label>
+            <label class="kit-opcion" id="kit-incompleto" onclick="seleccionarKit('incompleto')">
+                <input type="radio" name="kit" value="incompleto">
+                <div class="kit-icono">⚠️</div>
+                <div class="kit-texto">
+                    <div class="kit-titulo">Incompleto — Faltan elementos</div>
+                    <div class="kit-desc">Reporte faltantes al coordinador</div>
+                </div>
+                <div class="kit-check" id="check-incompleto"></div>
+            </label>
+            <label class="kit-opcion" id="kit-no-tiene" onclick="seleccionarKit('no-tiene')">
+                <input type="radio" name="kit" value="no-tiene">
+                <div class="kit-icono">🚫</div>
+                <div class="kit-texto">
+                    <div class="kit-titulo">Sin kit — No tiene</div>
+                    <div class="kit-desc">La carroza no cuenta con kit de carretera</div>
+                </div>
+                <div class="kit-check" id="check-no-tiene"></div>
+            </label>
+        </div>
+        <div class="kit-alerta" id="kit-alerta"></div>
+
+        <!-- ── SERVICIO ── -->
+        <div class="section-title">Datos del Servicio</div>
+        <label>Nombre del Fallecido</label>
+        <input type="text" id="fallecido" placeholder="Nombre completo">
+
+        <div class="grid-2">
+            <div><label>Lugar de Recogida</label><input type="text" id="clinica" placeholder="Sitio"></div>
+            <div><label>N° Prestación</label><input type="text" id="prestacion" placeholder="Código"></div>
+        </div>
+        <div class="grid-2">
+            <div><label>Origen (Ciudad)</label><input type="text" id="origen" placeholder="De:"></div>
+            <div><label>Destino (Ciudad)</label><input type="text" id="destino" placeholder="Para:"></div>
+        </div>
+
+        <div class="section-title">Control de Kilometraje y Hora</div>
+        <div class="grid-2">
+            <div><label>Hora Salida</label><input type="time" id="hora_salida"></div>
+            <div><label>KM Salida</label><input type="number" id="km_s"></div>
+        </div>
+
+        <div class="section-title">Evidencias Fotográficas</div>
+        <div class="upload-container" onclick="document.getElementById('fotos-input').click()">
+            <span id="upload-text">📸 Toca para subir fotos (Máximo 4)</span>
+            <input type="file" id="fotos-input" accept="image/*" multiple hidden onchange="procesarFotos(this)">
+        </div>
+        <div class="preview-gallery" id="galeria"></div>
+
+        <label>Observaciones de Salida</label>
+        <textarea id="observaciones" rows="2" placeholder="Novedades del vehículo o servicio..."></textarea>
+
+        <div class="section-title">Firma de Responsable</div>
+        <canvas id="canvas"></canvas>
+        <p onclick="borrarFirma()" style="text-align:right; color:#ff4444; font-size:11px; cursor:pointer; margin-top:5px; font-weight:bold;">✖ BORRAR FIRMA</p>
+
+        <div class="section-title">Notificación</div>
+        <label>Nombre del Coordinador (para el reporte)</label>
+        <input type="text" id="nombre-coordinador" placeholder="Ej: Cesar Hincapie">
+
+        <div id="progreso-steps">
+            <div id="step-carroza">⏳ Actualizando estado de carroza...</div>
+            <div id="step-traslado">⏳ Guardando traslado...</div>
+            <div id="step-apoyo" style="display:none;">⏳ Vinculando solicitud de apoyo...</div>
+        </div>
+
+        <div class="acciones">
+            <button class="btn-accion-guardar" id="btn-envio" onclick="guardarTodo()">
+                <span id="btn-icono">💾</span> <span id="btn-texto">GUARDAR EN SISTEMA</span>
+            </button>
+            <div id="bloque-wa" style="display:none; flex-direction:column; gap:8px;">
+                <button class="btn-accion-wa" id="btn-wa" onclick="enviarWA()">
+                    <span>💬</span> ENVIAR REPORTE POR WHATSAPP
+                </button>
+                <button class="btn-accion-fotos" onclick="compartirFotos()">
+                    <span>📸</span> COMPARTIR FOTOS
+                </button>
+                <div class="instruccion-fotos" id="instruccion-fotos">
+                    <b>📱 Descarga lista.</b> Adjunta las fotos desde tu galería en WhatsApp.
+                </div>
+            </div>
+            <button class="btn-accion-volver" onclick="irAtras()">← Volver</button>
+        </div>
+
+    </div>
+</div>
+
+<!-- ── 🆕 MODAL CHECKLIST DE SALIDA ── -->
+<div class="modal-overlay" id="modal-checklist-overlay" onclick="cerrarChecklist(event)">
+    <div class="modal-checklist" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3 id="modal-checklist-titulo">📋 Checklist de Carroza</h3>
+            <button type="button" class="modal-cerrar" onclick="cerrarChecklist()">✕</button>
+        </div>
+        <div class="modal-body" id="modal-checklist-body">
+
+            <div id="checklist-previo-aviso" class="checklist-aviso-previo" style="display:none;"></div>
+
+            <!-- 🆕 El "Tipo de Servicio" ya NO se pregunta aparte: se toma
+                 automáticamente del mismo "Motivo Salida" elegido arriba en
+                 el formulario principal (motivo_de_salida), para que quede
+                 registrado igual en ambas hojas (Traslados y Checklist_Salida). -->
+            <div class="checklist-info-servicio" id="checklist-info-servicio">
+                🧾 Tipo de Servicio: <span id="checklist-motivo-mostrado">—</span>
+            </div>
+
+            <div class="section-title" style="margin-top:0;">Estado General</div>
+            <div>
+                <label>Estado del Vehículo</label>
+                <select id="chk_estado_vehiculo">
+                    <option value="Bueno">Bueno</option>
+                    <option value="Regular">Regular</option>
+                    <option value="Malo">Malo</option>
+                </select>
+            </div>
+
+            <div class="section-title">Sistemas y Niveles</div>
+            <div class="grid-2">
+                <div>
+                    <label>Sistema de Luces</label>
+                    <select id="chk_luces"><option value="Bueno">Bueno</option><option value="Regular">Regular</option><option value="Malo">Malo</option></select>
+                </div>
+                <div>
+                    <label>Sistema de Frenos</label>
+                    <select id="chk_frenos"><option value="Bueno">Bueno</option><option value="Regular">Regular</option><option value="Malo">Malo</option></select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <label>Nivel de Agua</label>
+                    <select id="chk_agua"><option value="Bueno">Bueno</option><option value="Regular">Regular</option><option value="Malo">Malo</option></select>
+                </div>
+                <div>
+                    <label>Nivel de Aceite</label>
+                    <select id="chk_aceite"><option value="Bueno">Bueno</option><option value="Regular">Regular</option><option value="Malo">Malo</option></select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div>
+                    <label>Nivel de Gasolina</label>
+                    <select id="chk_gasolina"><option value="Lleno">Lleno</option><option value="3/4">3/4</option><option value="1/2">1/2</option><option value="1/4">1/4</option><option value="Reserva">Reserva</option></select>
+                </div>
+                <div>
+                    <label>Llanta de Repuesto</label>
+                    <select id="chk_llanta_repuesto"><option value="Sí">Sí</option><option value="No">No</option></select>
+                </div>
+            </div>
+
+            <div class="section-title">Documentos y Seguridad</div>
+            <div class="grid-2">
+                <div><label>SOAT</label><select id="chk_soat"><option value="Sí">Sí</option><option value="No">No</option></select></div>
+                <div><label>Tecnomecánica</label><select id="chk_tecno"><option value="Sí">Sí</option><option value="No">No</option></select></div>
+            </div>
+            <div class="grid-2">
+                <div><label>Botiquín</label><select id="chk_botiquin"><option value="Sí">Sí</option><option value="No">No</option></select></div>
+                <div><label>Extintor</label><select id="chk_extintor"><option value="Sí">Sí</option><option value="No">No</option></select></div>
+            </div>
+            <div class="grid-2">
+                <div><label>Cinturón de Seguridad</label><select id="chk_cinturon"><option value="Sí">Sí</option><option value="No">No</option></select></div>
+                <div><label>Gato</label><select id="chk_gato"><option value="Sí">Sí</option><option value="No">No</option></select></div>
+            </div>
+            <div class="grid-2">
+                <div><label>Llave de Ruedas</label><select id="chk_llave_ruedas"><option value="Sí">Sí</option><option value="No">No</option></select></div>
+                <div><label>Triángulos</label><select id="chk_triangulos"><option value="Sí">Sí</option><option value="No">No</option></select></div>
+            </div>
+
+            <label>Observaciones del Checklist</label>
+            <textarea id="chk_observaciones" rows="2" placeholder="Novedades encontradas en la revisión..."></textarea>
+
+            <div class="section-title">Firma de Quien Revisa</div>
+            <canvas id="canvas-chk"></canvas>
+            <p onclick="borrarFirmaChk()" style="text-align:right; color:#ff4444; font-size:11px; cursor:pointer; margin-top:5px; font-weight:bold;">✖ BORRAR FIRMA</p>
+
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-checklist-guardar" id="btn-guardar-checklist" onclick="guardarChecklist()">💾 Guardar Checklist</button>
+        </div>
+    </div>
+</div>
+
+<script src="../assets/js/core/config.js?v=14.0"></script>
+<script src="../assets/js/core/db.js?v=14.0"></script>
+<script src="../assets/js/pages/registro_salida.js?v=14.0"></script>
+
+</body>
+</html>

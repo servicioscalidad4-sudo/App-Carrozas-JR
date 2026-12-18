@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.R. — Control de Taller</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/pages/taller.css?v=14.0">
+</head>
+<body>
+
+<div class="container">
+
+    <div class="nav-header">
+        <button class="btn-volver" onclick="irAtras()">&#8592; Volver</button>
+        <span style="font-size:13px; color:#64748b; font-weight:600;">&#128296; Control de Taller</span>
+    </div>
+
+    <!-- ORDENES PENDIENTES POR AVERIA -->
+    <div class="card-ordenes" id="seccion-ordenes" style="display:none;">
+        <div class="ordenes-titulo">
+            Ordenes Pendientes por Averia
+            <span class="badge-ordenes" id="badge-ordenes">0</span>
+        </div>
+        <div id="lista-ordenes">
+            <p class="empty">Cargando ordenes...</p>
+        </div>
+    </div>
+
+    <!-- INSPECCION DE KILOMETRAJE -->
+    <div class="card-inspeccion" id="seccion-inspeccion">
+        <div class="inspeccion-titulo">
+            Inspeccion de Kilometraje
+            <span class="badge-inspeccion">Actualiza el KM sin generar un servicio</span>
+        </div>
+        <div class="inspeccion-sub">Registra el KM actual del odometro en cualquier momento para saber cuanta vida le queda a la carroza antes del proximo cambio de aceite, de caja o de transmision.</div>
+
+        <div class="grid-2">
+            <div>
+                <label>Placa del Vehiculo *</label>
+                <select id="insp-placa" onchange="alSeleccionarPlacaInspeccion()">
+                    <option value="">Cargando flota...</option>
+                </select>
+            </div>
+            <div>
+                <label>Fecha de Inspeccion *</label>
+                <input type="date" id="insp-fecha">
+            </div>
+        </div>
+
+        <label>Sistema a Revisar *</label>
+        <select id="insp-tipo" onchange="alSeleccionarPlacaInspeccion()">
+            <option value="Cambio de Aceite">Aceite de Motor</option>
+            <option value="Cambio de Aceite de Caja">Aceite de Caja</option>
+            <option value="Cambio de Aceite de Transmision">Aceite de Transmision</option>
+        </select>
+
+        <div class="info-km-insp" id="info-km-insp" style="display:none;"></div>
+
+        <label>Kilometraje Actual (odometro) *</label>
+        <input type="number" id="insp-km" placeholder="Ej: 158200" min="0" oninput="calcularVidaRestanteInspeccion()">
+
+        <div class="insp-resumen" id="insp-resumen">Selecciona una placa e ingresa el KM actual para ver la vida restante.</div>
+
+        <div id="insp-manual-wrap" style="display:none;">
+            <label>Proximo Cambio Programado (KM) — no hay registro previo, ingresalo tu</label>
+            <input type="number" id="insp-km-proximo-manual" placeholder="Ej: 165000" min="0" oninput="calcularVidaRestanteInspeccion()">
+        </div>
+
+        <label>Observaciones (opcional)</label>
+        <textarea id="insp-obs" rows="2" placeholder="Novedades encontradas en la inspeccion..."></textarea>
+
+        <button type="button" class="btn-registrar-insp" onclick="registrarInspeccion()">
+            REGISTRAR INSPECCION
+        </button>
+    </div>
+
+    <!-- FORMULARIO MANTENIMIENTO -->
+    <div class="card" id="contenedor-form">
+        <h2 id="titulo-form">Registro de Mantenimiento</h2>
+
+        <form id="form-taller">
+            <div class="grid-2">
+                <div>
+                    <label>Placa del Vehiculo *</label>
+                    <select id="placa" required onchange="alSeleccionarPlaca()">
+                        <option value="">Cargando flota...</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Fecha *</label>
+                    <input type="date" id="fecha" required>
+                </div>
+            </div>
+
+            <div class="info-km" id="info-km">
+                KM actual registrado: <b id="km-actual-txt">---</b>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <label>Tipo de Servicio *</label>
+                    <select id="tipo_servicio" required onchange="alCambiarTipo()">
+                        <option value="Cambio de Aceite">Cambio de Aceite (Motor)</option>
+                        <option value="Cambio de Aceite de Caja">Cambio de Aceite de Caja</option>
+                        <option value="Cambio de Aceite de Transmision">Cambio de Aceite de Transmision</option>
+                        <option value="Frenos">Frenos</option>
+                        <option value="Llantas">Llantas</option>
+                        <option value="Sincronizacion">Sincronizacion</option>
+                        <option value="Suspension">Suspension</option>
+                        <option value="Electrico">Electrico</option>
+                        <option value="Lavado">Lavado</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Kilometraje al Servicio *</label>
+                    <input type="number" id="km_servicio" required placeholder="Ej: 155000" min="0" oninput="calcularProximoCambio()">
+                </div>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:8px; margin:-6px 0 15px 2px;">
+                <input type="checkbox" id="km_actual_distinto" onchange="toggleKmActualDistinto()" style="width:auto; margin:0;">
+                <label for="km_actual_distinto" style="margin:0; text-transform:none; font-size:12px; cursor:pointer;">
+                    Estoy registrando un servicio ya realizado (tirilla/fecha anterior) y el KM actual del vehiculo es mayor al del servicio
+                </label>
+            </div>
+
+            <div id="wrap-km-actual-real" style="display:none;">
+                <label>KM Actual del Vehiculo (odometro en este momento) *</label>
+                <input type="number" id="km_actual_real" placeholder="Ej: 371720" min="0">
+                <div style="font-size:11px; color:#64748b; margin:-10px 0 15px 2px;">
+                    Este es el KM con el que quedara el vehiculo registrado en el sistema (el que usa "Salidas"). El KM al Servicio de arriba solo se usa para calcular el proximo cambio.
+                </div>
+            </div>
+
+            <div class="bloque-aceite" id="bloque-aceite">
+                <div class="ba-titulo">Configuracion del Proximo Cambio de Aceite</div>
+                <div class="grid-2">
+                    <div>
+                        <label>Intervalo de KM para proximo cambio</label>
+                        <select id="intervalo-km" onchange="calcularProximoCambio()">
+                            <option value="3000">Cada 3.000 KM</option>
+                            <option value="5000" selected>Cada 5.000 KM</option>
+                            <option value="7500">Cada 7.500 KM</option>
+                            <option value="10000">Cada 10.000 KM</option>
+                            <option value="custom">Personalizado...</option>
+                        </select>
+                    </div>
+                    <div id="custom-km-wrap" style="display:none;">
+                        <label>KM personalizado</label>
+                        <input type="number" id="custom-km" placeholder="Ej: 6000" min="1000" oninput="calcularProximoCambio()">
+                    </div>
+                </div>
+                <div class="ba-resumen" id="ba-resumen">Ingresa el KM del servicio para ver el calculo.</div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <label>Costo ($)</label>
+                    <input type="number" id="costo" placeholder="Ej: 350000" min="0" value="0">
+                </div>
+                <div>
+                    <label>Taller / Mecanico</label>
+                    <input type="text" id="taller" placeholder="Nombre del taller o mecanico">
+                </div>
+            </div>
+
+            <label>Responsable del Registro</label>
+            <input type="text" id="responsable" placeholder="Coordinador o tecnico" readonly style="background:#eef5ff; font-weight:600;">
+
+            <label>Observaciones</label>
+            <textarea id="observaciones" rows="2" placeholder="Detalles del servicio..."></textarea>
+
+            <button type="submit" class="btn-registrar" id="btn-submit">
+                <span id="btn-texto">GUARDAR MANTENIMIENTO</span>
+            </button>
+            <button type="button" id="btn-cancelar" class="btn-cancelar" onclick="cancelarEdicion()">
+                CANCELAR EDICION
+            </button>
+        </form>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="historial">
+        <div class="historial-header">
+            <h2>Ultimos Mantenimientos</h2>
+            <span class="badge-total" id="badge-total">0 registros</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th><th>Placa</th><th>Servicio</th>
+                    <th>KM Servicio</th><th>Proximo KM</th>
+                    <th>Costo</th><th>Taller</th><th>Responsable</th><th></th>
+                </tr>
+            </thead>
+            <tbody id="tbody-mant">
+                <tr><td colspan="9" class="empty">Cargando registros...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script src="../assets/js/core/config.js?v=14.0"></script>
+<script src="../assets/js/core/db.js?v=14.0"></script>
+<script src="../assets/js/pages/taller.js?v=14.0"></script>
+</body>
+</html>

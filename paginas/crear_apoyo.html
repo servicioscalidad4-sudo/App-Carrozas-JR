@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.R. — Crear Solicitud de Apoyo</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/pages/crear_apoyo.css?v=14.0">
+</head>
+<body>
+
+<div class="header">
+    <button class="btn-back" onclick="window.location.href='panel_coordinador.html'">←</button>
+    <div>
+        <h1>📤 Nueva Solicitud de Apoyo</h1>
+        <p id="sub-info">Cargando...</p>
+    </div>
+</div>
+
+<div class="content">
+
+    <div class="card">
+        <div class="card-title"><span>👤</span> Responsable</div>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Coordinador</label>
+                <input type="text" id="c-coordinador" readonly style="background:#eef5ff; font-weight:800;">
+            </div>
+            <div class="form-group">
+                <label>Regional</label>
+                <input type="text" id="c-regional" readonly style="background:#eef5ff; font-weight:800;">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Tipo de Servicio</label>
+            <select id="c-tipo">
+                <option value="Servicio Funerario">Servicio Funerario</option>
+                <option value="Sepelio">Sepelio</option>
+                <option value="Traslado Nacional">Traslado Nacional</option>
+                <option value="Recogida Clínica">Recogida Clínica</option>
+                <option value="Traslado de Emergencia">Traslado de Emergencia</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><span>⚱️</span> Datos del Servicio</div>
+        <div class="form-group"><label>Nombre del Fallecido</label><input type="text" id="c-fallecido" placeholder="Nombre completo"></div>
+        <div class="form-group"><label>Lugar de Recogida</label><input type="text" id="c-clinica" placeholder="Clínica / Hospital"></div>
+        <div class="grid-2">
+            <div><label>Origen *</label><input type="text" id="c-origen" placeholder="Ciudad"></div>
+            <div><label>Destino *</label><input type="text" id="c-destino" placeholder="Ciudad"></div>
+        </div>
+        <div class="grid-2">
+            <div><label>Fecha</label><input type="date" id="c-fecha"></div>
+            <div><label>Hora Requerida</label><input type="time" id="c-hora"></div>
+        </div>
+        <div class="form-group"><label>Observaciones</label><textarea id="c-obs" rows="2" placeholder="Detalles..."></textarea></div>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><span>🚨</span> Urgencia</div>
+        <div class="pills">
+            <button class="pill sel-normal" id="u-normal" onclick="setUrgencia('normal')">✅ Normal</button>
+            <button class="pill" id="u-urgente" onclick="setUrgencia('urgente')">⚡ Urgente</button>
+            <button class="pill" id="u-critica" onclick="setUrgencia('critica')">🚨 Crítica</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><span>🌎</span> Alcance de Notificación</div>
+        <div class="alcance-pills">
+            <button class="a-pill sel-regional" id="a-regional" onclick="setAlcance('regional')">📍 Mi Regional</button>
+            <button class="a-pill" id="a-especifica" onclick="setAlcance('especifica')">🎯 Otra Regional</button>
+            <button class="a-pill" id="a-nacional" onclick="setAlcance('nacional')">🌎 Nacional</button>
+        </div>
+        <div class="regional-selector" id="regional-selector">
+            <div class="regionales-grid" id="regionales-grid"></div>
+            <div class="conductores-badge" id="conductores-badge"></div>
+        </div>
+        <div class="alcance-desc" id="alcance-desc">📍 Se notificará a conductores de tu regional.</div>
+    </div>
+
+    <div class="card">
+        <div class="card-title"><span>🔔</span> Vista Previa Notificación</div>
+        <div class="push-preview">
+            <div class="push-header"><div class="push-app-icon">🚗</div><div class="push-app-name">J.R. Carrozas</div></div>
+            <div class="push-titulo" id="push-titulo">🤝 Apoyo Normal</div>
+            <div class="push-body" id="push-body">🚩 ? → 🏁 ?</div>
+            <div class="push-destinatarios">📲 Destino: <b id="push-dest-txt">Mi Regional</b></div>
+        </div>
+    </div>
+
+    <button class="btn-enviar" id="btn-crear" onclick="crearSolicitud()"><span>📤</span> ENVIAR Y NOTIFICAR</button>
+</div>
+
+<div class="modal-wa-bg" id="modal-wa-bg">
+    <div class="modal-wa-sheet">
+        <div class="modal-wa-header">
+            <h3>📲 Notificar por WhatsApp</h3>
+            <p>Registro guardado en sistema ✅. Selecciona un destinatario para enviar el reporte:</p>
+            <div class="modal-wa-msg-box" id="wa-msg-preview"></div>
+        </div>
+        <div class="modal-wa-body">
+            <div class="manual-phone-box">
+                <label>¿Enviar a un número que no está en la lista?</label>
+                <div class="manual-input-row">
+                    <input type="tel" id="wa-manual-tel" placeholder="Número (ej: 3001234567)" style="flex:1;">
+                    <button class="btn-wa-enviar" onclick="enviarManual()">📲 Enviar</button>
+                </div>
+            </div>
+            <div id="wa-loading" class="wa-loading"><div class="wa-spinner"></div> Cargando conductores...</div>
+            <div class="wa-conductor-list" id="wa-list"></div>
+        </div>
+        <div class="modal-wa-footer">
+            <button class="btn-wa-cerrar" onclick="cerrarModalWA()">Listo — Volver al panel</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../assets/js/core/config.js?v=14.0"></script>
+<script src="../assets/js/core/db.js?v=14.0"></script>
+<script src="../assets/js/pages/crear_apoyo.js?v=14.0"></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Tanqueo — J.R. Carrozas</title>
+<link rel="stylesheet" href="../assets/css/pages/tanqueo.css?v=14.0">
+</head>
+<body>
+
+  <div class="nav-row">
+    <button class="btn-volver" type="button" onclick="volver()">← Volver</button>
+    <div style="display:flex; align-items:center;">
+      <button class="btn-historial" type="button" onclick="cancelarFormulario()">Cancelar</button>
+      <span class="status-pill" id="pillConexion"><span class="dot"></span><span>Conectando…</span></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h1>⛽ Registro de Tanqueo</h1>
+
+    <form id="formTanqueo">
+
+      <div class="row2">
+        <div class="field combo-wrap">
+          <label>Carroza / Placa <span class="req">*</span></label>
+          <div class="combo">
+            <input type="text" id="inBuscarPlaca" placeholder="Escribe la placa o carroza…" autocomplete="off">
+            <div class="combo-list" id="listaPlacas"></div>
+          </div>
+          <select id="selCarroza" required>
+            <option value="">— Seleccione placa —</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Fecha</label>
+          <input type="text" id="inFecha" disabled>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Conductor <span class="req">*</span></label>
+          <input type="text" id="inConductor" placeholder="Nombre de quien tanquea" required>
+        </div>
+        <div class="field">
+          <label>Hora</label>
+          <input type="time" id="inHora" required>
+        </div>
+      </div>
+
+      <!-- ── Estado actual de la carroza ─────────────── -->
+      <div class="config-box" id="statusCard">
+        <div class="titulo">Estado actual de la carroza</div>
+        <div class="placeholder-txt">Selecciona la placa para ver el nivel de combustible y el estado del aceite.</div>
+      </div>
+
+      <!-- 🆕 Nivel de combustible observado (inspección visual antes de tanquear) -->
+      <div class="field">
+        <label>Nivel de combustible observado (antes de tanquear) <span class="req">*</span></label>
+        <div class="nivel-chips" id="nivelChips">
+          <div class="nivel-chip" data-val="Vacío/Reserva"><span class="emoji">🔴</span>Vacío / Reserva</div>
+          <div class="nivel-chip" data-val="1/4"><span class="emoji">🟠</span>1/4</div>
+          <div class="nivel-chip" data-val="Medio (1/2)"><span class="emoji">🟡</span>Medio (1/2)</div>
+          <div class="nivel-chip" data-val="3/4"><span class="emoji">🟢</span>3/4</div>
+          <div class="nivel-chip" data-val="Lleno (4/4)"><span class="emoji">🟢</span>Lleno (4/4)</div>
+        </div>
+        <input type="hidden" id="inNivelObservado" required>
+        <div class="ocr-banner" id="alertaInnecesario" style="border-color:var(--amber); background:rgba(185,121,10,.08); color:#8f5f08;"></div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Estación de servicio <span class="req">*</span></label>
+          <input type="text" id="inEstacion" placeholder="Ej: Terpel Autopista Sur" required>
+        </div>
+        <div class="field">
+          <label>Ciudad <span class="req">*</span></label>
+          <input type="text" id="inCiudad" placeholder="Ej: Pereira" required>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Kilometraje <span class="req">*</span></label>
+          <input type="number" id="inKilometraje" placeholder="Ej: 155000" inputmode="numeric" required>
+        </div>
+        <div class="field">
+          <label>Galones <span class="req">*</span></label>
+          <input type="number" id="inGalones" step="0.01" placeholder="10.5" inputmode="decimal" required>
+        </div>
+      </div>
+      <div class="hint" id="hintKm"></div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Valor por galón <span class="req">*</span></label>
+          <input type="number" id="inValorGalon" placeholder="10500" inputmode="numeric" required>
+        </div>
+        <div class="field">
+          <label>Número de factura</label>
+          <input type="text" id="inFactura" placeholder="N° de la tirilla/factura">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="field">
+          <label>Forma de pago <span class="req">*</span></label>
+          <select id="selFormaPago" required>
+            <option value="">— Seleccione —</option>
+            <option value="Efectivo">Efectivo</option>
+            <option value="Crédito">Crédito</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tipo de combustible <span class="req">*</span></label>
+          <select id="selTipoCombustible" required>
+            <option value="">— Seleccione —</option>
+            <option value="Gasolina">Gasolina</option>
+            <option value="Diésel">Diésel</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="total-box">
+        <span class="lbl">Valor total</span>
+        <span class="val" id="valTotal">$ 0</span>
+      </div>
+      <input type="hidden" id="inValorTotal">
+
+      <div class="field">
+        <label>Foto de la tirilla</label>
+        <label class="photo-box" id="photoBox" for="inputFoto">
+          <span class="icon">📷</span>
+          Toca para tomar o subir la foto del comprobante
+          <small>Se lee automáticamente y se comprime antes de guardar</small>
+        </label>
+        <input type="file" id="inputFoto" accept="image/*" capture="environment" style="display:none">
+        <div class="ocr-banner" id="ocrBanner"></div>
+      </div>
+
+      <div class="field">
+        <label>Observaciones</label>
+        <textarea id="inObservaciones" placeholder="Comentarios adicionales (opcional)"></textarea>
+      </div>
+
+      <div class="alert-banner" id="alertBanner"></div>
+
+      <button class="submit" id="btnGuardar" type="button">Guardar tanqueo</button>
+      <div class="msg" id="msg"></div>
+
+    </form>
+  </div>
+
+  <!-- ── Historial de tanqueos ─────────────────────────── -->
+  <div class="historial">
+    <div class="historial-head">
+      <h2>Últimos tanqueos</h2>
+      <span class="badge-count" id="badgeCount">0 registros</span>
+    </div>
+    <div class="card" style="padding:6px 14px;">
+      <table id="tablaTanqueos">
+        <thead>
+          <tr>
+            <th>Fecha</th><th>Placa</th><th>Km</th><th>Galones</th><th>Total</th><th>Rendim.</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyTanqueos">
+          <tr><td colspan="6" class="tabla-vacia">Cargando…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script src="../assets/js/core/config.js?v=14.0"></script>
+  <script src="../assets/js/core/db.js?v=14.0"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js"></script>
+  <script src="../assets/js/pages/tanqueo.js?v=14.0"></script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+/* J.R. Carrozas — estilos de panel_coordinador.html (extraídos del HTML sin cambios) */
+        :root { 
+            --azul: #001a70; 
+            --celeste: #e3f2fd; 
+            --blanco: #ffffff; 
+            --rojo: #ef4444; 
+            --verde: #10b981; 
+            --naranja: #f59e0b; 
+            --gris: #64748b; 
+        }
+
+        body { 
+            background: var(--celeste); 
+            font-family: 'DM Sans', sans-serif; 
+            margin: 0; 
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+        }
+
+        /* ── HEADER ── */
+        header { 
+            width: 100%; 
+            max-width: 600px; 
+            background: var(--blanco); 
+            padding: 20px; 
+            border-radius: 20px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 20px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03); 
+            box-sizing: border-box; 
+        }
+
+        .logo-small { color: var(--azul); font-weight: bold; font-size: 18px; }
+        .header-acciones { display: flex; align-items: center; gap: 10px; }
+        .btn-salir { 
+            background: #fee2e2; 
+            color: var(--rojo); 
+            padding: 8px 15px; 
+            border-radius: 10px; 
+            font-size: 12px; 
+            font-weight: bold; 
+            border: none; 
+            cursor: pointer; 
+        }
+
+        /* ── CAMPANA DE NOTIFICACIONES DE LA REGIONAL
+           (servicios sin cerrar + averías + apoyo aceptado, etc.)
+           Filtrado 100% por la regional del coordinador logueado,
+           usando DB.obtenerNotificaciones() como única fuente de
+           verdad — nunca se cruzan notificaciones entre regionales. */
+        .campana-wrap { position: relative; }
+        .btn-campana {
+            position: relative;
+            background: #f1f5f9;
+            border: none;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-campana:active { transform: scale(0.92); }
+        .btn-campana span.icono { font-size: 19px; }
+
+        @keyframes campanaBadgePulse {
+            0%,100% { transform: scale(1); }
+            50%      { transform: scale(1.15); }
+        }
+        .badge-campana {
+            display: none;
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            color: white;
+            font-size: 10.5px;
+            font-weight: 900;
+            min-width: 19px;
+            height: 19px;
+            padding: 0 4px;
+            border-radius: 10px;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid white;
+            animation: campanaBadgePulse 1.6s ease infinite;
+            box-shadow: 0 2px 6px rgba(220,38,38,0.5);
+        }
+
+        .campana-dropdown {
+            display: none;
+            position: absolute;
+            top: 52px;
+            right: 0;
+            width: 300px;
+            max-width: calc(100vw - 40px);
+            max-height: 380px;
+            overflow-y: auto;
+            background: var(--blanco);
+            border-radius: 16px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.16);
+            z-index: 60;
+            border: 1px solid #e2e8f0;
+        }
+        .campana-dropdown.visible { display: block; }
+        .campana-dropdown-header {
+            padding: 14px 16px;
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--azul);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #f1f5f9;
+            position: sticky;
+            top: 0;
+            background: var(--blanco);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .campana-dropdown-header .marcar-todas {
+            text-transform: none;
+            font-size: 10.5px;
+            color: #2563eb;
+            font-weight: 700;
+            cursor: pointer;
+            letter-spacing: normal;
+        }
+        .campana-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid #f8fafc;
+            cursor: pointer;
+            transition: 0.15s;
+            position: relative;
+        }
+        .campana-item:last-child { border-bottom: none; }
+        .campana-item:hover { background: #fef2f2; }
+        .campana-item.leida { opacity: 0.55; }
+        .campana-item .ci-placa {
+            font-weight: 800;
+            color: #991b1b;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .campana-item .ci-detalle {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 3px;
+            line-height: 1.4;
+        }
+        .campana-item .ci-cta {
+            font-size: 10px;
+            color: #2563eb;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+        .campana-vacio {
+            padding: 26px 16px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        /* ── BIENVENIDA ── */
+        .welcome-box { width: 100%; max-width: 600px; text-align: center; margin-bottom: 25px; }
+        .welcome-box h1 { color: var(--azul); font-size: 24px; margin: 0; line-height: 1.2; }
+        .welcome-box p { color: var(--gris); font-size: 14px; margin-top: 5px; }
+
+        /* ── TARJETA PRINCIPAL (ESPEJO MI CARROZA) ── */
+        .monitor-mini { 
+            width: 100%; 
+            max-width: 600px; 
+            background: var(--blanco); 
+            border-radius: 25px; 
+            padding: 20px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03); 
+            box-sizing: border-box; 
+            margin-bottom: 20px; 
+        }
+
+        .monitor-mini h2 { 
+            font-size: 15px; 
+            color: var(--azul); 
+            margin-top: 0; 
+            margin-bottom: 15px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            text-transform: uppercase; 
+            font-weight: 700;
+        }
+
+        .btn-ver-todo { 
+            background: var(--celeste); 
+            color: var(--azul); 
+            font-size: 10px; 
+            padding: 5px 10px; 
+            border-radius: 8px; 
+            text-decoration: none; 
+            font-weight: bold; 
+        }
+
+        /* ── GRID DE MENÚ ── */
+        .menu-conductor { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+            width: 100%; 
+            max-width: 600px; 
+            margin-bottom: 25px; 
+        }
+
+        .card-condu { 
+            background: var(--blanco); 
+            padding: 25px 10px; 
+            border-radius: 25px; 
+            text-align: center; 
+            text-decoration: none; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04); 
+            transition: 0.3s; 
+            border: 1.5px solid transparent; 
+            cursor: pointer; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            position: relative;
+        }
+
+        .card-condu:active { transform: scale(0.95); background: #f0f7ff; border-color: var(--azul); }
+        .card-condu i { font-size: 35px; display: block; margin-bottom: 10px; font-style: normal; }
+        .card-condu span { color: var(--azul); font-weight: bold; text-transform: uppercase; font-size: 11px; }
+
+        /* ── BADGE ROJO PULSANTE ── */
+        @keyframes badgePulse {
+            0%,100% { transform: scale(1); box-shadow: 0 3px 10px rgba(220,38,38,0.5); }
+            50%      { transform: scale(1.18); box-shadow: 0 4px 20px rgba(220,38,38,0.8); }
+        }
+
+        .badge-rojo {
+            display: none; position: absolute; top: -10px; right: -10px;
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            color: white; font-size: 14px; font-weight: 900;
+            min-width: 30px; height: 30px; border-radius: 15px;
+            align-items: center; justify-content: center;
+            border: 2.5px solid white; animation: badgePulse 1.5s ease infinite; z-index: 10;
+        }
+
+        /* ── TABLAS Y PILLS ── */
+        table { width: 100%; border-collapse: collapse; }
+        td { padding: 12px 5px; font-size: 13px; border-bottom: 1px solid #f1f5f9; color: #334155; }
+        .status-pill { font-weight: bold; font-size: 10px; padding: 4px 8px; border-radius: 8px; text-transform: uppercase; }
+        .pill-disponible { color: #10b981; background: #ecfdf5; }
+        .pill-ruta { color: #3b82f6; background: #eff6ff; }
+        .pill-taller { color: var(--rojo); background: #fef2f2; }
+        .pill-pendiente { color: #f59e0b; background: #fff7ed; }
+
+        /* ── BARRA DE COMBUSTIBLE ESTIMADO ── */
+        .fuel-wrap { display: flex; align-items: center; gap: 6px; justify-content: flex-end; margin-top: 5px; }
+        .fuel-bar-mini { width: 60px; height: 6px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+        .fuel-fill { height: 100%; border-radius: 4px; transition: width .3s; }
+        .fuel-pct { font-size: 10px; font-weight: 800; }
+
+        /* ── NOTIFICACIÓN PUSH (OVERLAY) ── */
+        .push-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(3px); z-index: 9998; }
+        .push-overlay.visible { display: block; }
+
+        @keyframes slideDown { from{opacity:0;transform:translateY(-30px) scale(0.95);} to{opacity:1;transform:none;} }
+        .push-notif {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: calc(100% - 32px); max-width: 460px; background: #0f172a; border-radius: 24px;
+            padding: 24px 20px 20px; z-index: 9999; box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            border: 1.5px solid #1e3a5f; animation: slideDown 0.4s cubic-bezier(.22,1,.36,1);
+        }
+        .push-notif.visible { display: block; }
+        .push-barra-top { width: 40px; height: 4px; background: linear-gradient(90deg, #3b82f6, #8b5cf6, #10b981); border-radius: 4px; margin: 0 auto 18px; }
+        .push-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .push-icono { width: 44px; height: 44px; border-radius: 14px; background: var(--azul); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+        .push-app-name { font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; }
+        .push-titulo { font-size: 18px; font-weight: 800; color: #f1f5f9; margin-bottom: 8px; }
+        .push-body { font-size: 14px; color: #94a3b8; line-height: 1.6; margin-bottom: 20px; }
+        .push-btn-ver { width: 100%; padding: 15px; border: none; border-radius: 14px; background: var(--verde); color: white; font-weight: 800; font-size: 15px; cursor: pointer; }
+
+    

@@ -1,0 +1,194 @@
+/* J.R. Carrozas — estilos de registro_llegada.html (extraídos del HTML sin cambios) */
+        :root {
+            --verde: #15803d; --verde-claro: #f0fdf4; --verde-borde: #86efac;
+            --azul: #004a99; --azul-cielo: #e3f2fd;
+            --blanco: #ffffff; --gris: #546e7a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--verde-claro); font-family: 'DM Sans', sans-serif; color: #14532d; padding: 10px; }
+        .container { max-width: 650px; margin: 0 auto; background: var(--blanco); border-radius: 20px; box-shadow: 0 10px 25px rgba(21,128,61,0.12); overflow: hidden; }
+        .header { background: var(--verde); color: var(--blanco); padding: 20px; text-align: center; }
+        .header h2 { font-size: 18px; }
+        .header p  { font-size: 11px; opacity: 0.8; font-weight: bold; margin-top: 4px; }
+        .content { padding: 20px; }
+        .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gris); margin: 20px 0 10px; padding-bottom: 5px; font-weight: 700; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid #dcfce7; }
+        label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: var(--verde); text-transform: uppercase; }
+        input, select, textarea { width: 100%; padding: 10px; margin-bottom: 12px; border: 2px solid #dcfce7; border-radius: 10px; font-family: inherit; color: #14532d; background: #f9fef9; font-size: 14px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--verde); }
+        input[readonly] { background: #eefff4; font-weight: bold; color: var(--verde); }
+        /* 🔧 FIX: estado visual claro mientras el selector de placas está deshabilitado (cargando) */
+        select:disabled { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; border-color: #e2e8f0; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        /* ── CARD TOTAL KM ── */
+        .total-km-card {
+            border-radius: 14px; padding: 14px 18px;
+            display: flex; align-items: center; gap: 14px;
+            margin-bottom: 12px; border: 2px solid #86efac;
+            background: #f0fdf4; transition: border-color 0.3s, background 0.3s;
+        }
+        .total-km-card.cargando { background: #fffbeb; border-color: #fcd34d; }
+        .total-km-card.error    { background: #fef2f2; border-color: #fca5a5; }
+        .total-km-card.listo    { background: #f0fdf4; border-color: #16a34a; }
+        .km-icon { font-size: 28px; flex-shrink: 0; }
+        .km-info { flex: 1; }
+        .km-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--gris); letter-spacing: 1px; }
+        .km-valor { font-size: 28px; font-weight: 700; color: var(--verde); line-height: 1.2; }
+        .km-sub   { font-size: 11px; color: #4ade80; margin-top: 2px; }
+        .km-sub.warn  { color: #d97706; }
+        .km-sub.err   { color: #dc2626; }
+
+        /* ── KM SALIDA EDITABLE ── */
+        #km_salida_display.editado {
+            background: #fff7ed !important;
+            border-color: #fb923c !important;
+            color: #c2410c !important;
+        }
+        .km-salida-hint {
+            font-size: 10px; color: #94a3b8; margin: -8px 0 12px; line-height: 1.4;
+        }
+
+        /* ── BANNER ESPERAR ── */
+        #banner-esperar {
+            display: none;
+            background: #fffbeb;
+            border: 2px solid #fcd34d;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            animation: pulso 1.5s ease-in-out infinite;
+        }
+        @keyframes pulso { 0%,100%{opacity:1} 50%{opacity:0.7} }
+        #banner-esperar .esp-titulo {
+            font-size: 13px; font-weight: 800; color: #92400e;
+            display: flex; align-items: center; gap: 8px;
+        }
+        #banner-esperar .esp-desc {
+            font-size: 11px; color: #a16207; margin-top: 5px; line-height: 1.5;
+        }
+
+        /* ── ESTADOS ── */
+        .estado-selector { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+        .estado-opcion {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 14px; border-radius: 12px;
+            border: 2px solid #dcfce7; cursor: pointer;
+            transition: all 0.2s ease; background: #f9fef9;
+        }
+        .estado-opcion:hover { border-color: #86efac; background: #f0fdf4; }
+        .estado-opcion input[type="radio"] { display: none; }
+        .estado-opcion .est-icono { font-size: 22px; flex-shrink: 0; }
+        .estado-opcion .est-texto { flex: 1; }
+        .estado-opcion .est-titulo { font-size: 13px; font-weight: 700; color: #14532d; }
+        .estado-opcion .est-desc   { font-size: 11px; color: var(--gris); margin-top: 2px; }
+        .estado-opcion .est-check  { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #86efac; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .estado-opcion.sel-orden   { border-color: #16a34a; background: #f0fdf4; }
+        .estado-opcion.sel-orden   .est-check { background: #16a34a; border-color: #16a34a; }
+        .estado-opcion.sel-orden   .est-check::after { content: '✓'; color: white; font-size: 11px; font-weight: 900; }
+        .estado-opcion.sel-novedad { border-color: #d97706; background: #fffbeb; }
+        .estado-opcion.sel-novedad .est-check { background: #d97706; border-color: #d97706; }
+        .estado-opcion.sel-novedad .est-check::after { content: '!'; color: white; font-size: 11px; font-weight: 900; }
+        .estado-opcion.sel-averia  { border-color: #dc2626; background: #fef2f2; }
+        .estado-opcion.sel-averia  .est-check { background: #dc2626; border-color: #dc2626; }
+        .estado-opcion.sel-averia  .est-check::after { content: '✗'; color: white; font-size: 11px; font-weight: 900; }
+
+        /* ── BOTONES ── */
+        .acciones { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .btn-finalizar {
+            width: 100%; padding: 18px; border: none; border-radius: 14px;
+            font-weight: 800; font-size: 16px; cursor: pointer;
+            background: var(--verde); color: white;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 4px 16px rgba(21,128,61,0.3); transition: 0.2s; font-family: inherit;
+        }
+        .btn-finalizar:active   { transform: scale(0.98); }
+        .btn-finalizar:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; background: #6b7280; }
+        .btn-finalizar.bloqueado-km { background: #d97706; box-shadow: 0 4px 16px rgba(217,119,6,0.3); }
+        .btn-wa    { width: 100%; padding: 16px; border: none; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; background: #25D366; color: white; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.2s; font-family: inherit; }
+        .btn-continuar-salida { width: 100%; padding: 16px; border: none; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; background: var(--azul); color: white; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.2s; font-family: inherit; box-shadow: 0 4px 14px rgba(0,74,153,0.25); }
+        .btn-volver { width: 100%; padding: 13px; border: 1.5px solid #e2e8f0; border-radius: 14px; font-weight: 600; font-size: 14px; cursor: pointer; background: transparent; color: #94a3b8; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; font-family: inherit; }
+
+        #progreso-steps { display:none; background:#f0fdf4; border:1px solid #86efac; border-radius:12px; padding:12px 15px; margin-bottom:14px; font-size:12px; }
+        #progreso-steps div { padding: 3px 0; color: #546e7a; }
+        #progreso-steps div.ok  { color: #15803d; font-weight: 700; }
+        #progreso-steps div.err { color: #dc2626; font-weight: 700; }
+        #progreso-steps div.act { color: #004a99; font-weight: 700; }
+
+        /* ── CARD COMBUSTIBLE TRAS EL CIERRE ── */
+        .combustible-card {
+            display: none;
+            border-radius: 14px; padding: 16px 18px;
+            margin: 4px 0 14px; border: 2px solid #93c5fd;
+            background: #eff6ff;
+        }
+        .combustible-card.show { display: block; }
+        .combustible-card .cc-titulo {
+            font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
+            color: #1d4ed8; display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+        }
+        .combustible-card .cc-comparativa {
+            display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+        }
+        .combustible-card .cc-bloque { text-align: center; }
+        .combustible-card .cc-bloque .cc-lbl { font-size: 10px; color: #64748b; text-transform: uppercase; font-weight: 700; }
+        .combustible-card .cc-bloque .cc-val { font-size: 22px; font-weight: 800; color: #1e3a8a; line-height: 1.15; }
+        .combustible-card .cc-bloque .cc-sub { font-size: 10.5px; color: #64748b; }
+        .combustible-card .cc-flecha { font-size: 20px; color: #93c5fd; }
+        .combustible-card .cc-detalle {
+            margin-top: 10px; font-size: 12px; color: #1d4ed8; background: #dbeafe;
+            border-radius: 10px; padding: 8px 10px; font-weight: 600;
+        }
+        .combustible-card.cc-error { border-color: #fca5a5; background: #fef2f2; }
+        .combustible-card.cc-error .cc-titulo { color: #b91c1c; }
+
+        /* ── BANNER LLEGADA DIRIGIDA (desde la campana del coordinador o desde un cierre por incidencia) ── */
+        #banner-dirigido {
+            display: none;
+            background: #eff6ff;
+            border: 2px solid #93c5fd;
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 14px;
+            font-size: 12px;
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+        /* 🆕 Variante para cuando se llega a cerrar el servicio de OTRO conductor
+           (desde el botón "Cerrar yo esta llegada y continuar" de registro_salida.html) */
+        #banner-dirigido.tercero {
+            background: #fffbeb;
+            border-color: #fcd34d;
+            color: #92400e;
+        }
+
+        /* 🆕 BOTÓN "VER TODAS LAS PLACAS" (respaldo del filtro por conductor) */
+        #btn-ver-todas {
+            display: none;
+            width: 100%;
+            text-align: center;
+            background: none;
+            border: none;
+            color: #2563eb;
+            font-size: 11.5px;
+            font-weight: 700;
+            text-decoration: underline;
+            cursor: pointer;
+            padding: 2px 0 14px;
+            font-family: inherit;
+        }
+        #btn-ver-todas:hover { color: #1d4ed8; }
+
+        /* 🆕 Aviso cuando el conductor no tiene servicios propios abiertos */
+        #aviso-sin-placas-propias {
+            display: none;
+            background: #fffbeb;
+            border: 2px solid #fcd34d;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin: -6px 0 12px;
+            font-size: 12px;
+            color: #92400e;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+    

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Inspección Vehicular — J.R.</title>
+<link rel="stylesheet" href="../assets/css/pages/inspeccion.css?v=14.0">
+</head>
+<body>
+
+  <div class="nav-row">
+    <button class="btn-volver" onclick="volverPanel()">← Volver al Panel</button>
+    <div style="font-size: 12px; font-weight: bold; color: var(--blue);" id="txtConexion">Conectado</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       VISTA 1: LISTADO DE INSPECCIONES (vista por defecto)
+       ══════════════════════════════════════════════════════ -->
+  <div class="card" id="vistaLista">
+    <h1>📋 Inspecciones Realizadas</h1>
+
+    <div class="top-lista">
+      <button class="btn-nueva" onclick="nuevaInspeccion()">➕ Nueva Inspección</button>
+    </div>
+
+    <div class="filtros">
+      <div class="field">
+        <label>Placa</label>
+        <input type="text" id="fPlaca" placeholder="Ej: ABC123" oninput="aplicarFiltros()">
+      </div>
+      <div class="field">
+        <label>Regional</label>
+        <select id="fRegional" onchange="aplicarFiltros()"><option value="">Todas</option></select>
+      </div>
+      <div class="field">
+        <label>Estado final</label>
+        <select id="fEstado" onchange="aplicarFiltros()">
+          <option value="">Todos</option>
+          <option value="OK">✅ Operativo</option>
+          <option value="REVISIÓN">⚠️ Requiere revisión</option>
+          <option value="NO OPERATIVO">❌ No operativo / Taller</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Conductor / Inspector</label>
+        <input type="text" id="fTexto" placeholder="Buscar por nombre..." oninput="aplicarFiltros()">
+      </div>
+      <div class="field">
+        <button class="btn-limpiar" onclick="limpiarFiltros()">✖ Limpiar filtros</button>
+      </div>
+    </div>
+
+    <div class="resumen-top">
+      <div id="txtResumen">Cargando inspecciones…</div>
+      <div><button class="btn-limpiar" onclick="cargarInspecciones(true)">↻ Actualizar</button></div>
+    </div>
+
+    <div id="contenedorLista">
+      <div class="cargando">Cargando inspecciones…</div>
+    </div>
+
+    <div class="paginacion" id="paginacion" style="display:none;">
+      <button id="btnAnterior" onclick="cambiarPagina(-1)">← Anteriores</button>
+      <div style="align-self:center; font-size:12px; color:var(--muted);" id="txtPagina"></div>
+      <button id="btnSiguiente" onclick="cambiarPagina(1)">Siguientes →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       VISTA 2: FORMULARIO DE CREAR / EDITAR INSPECCIÓN
+       (oculta hasta que se elige "Nueva Inspección" o "Ver/Editar")
+       ══════════════════════════════════════════════════════ -->
+  <div class="card hidden" id="vistaFormulario">
+
+    <div style="margin-bottom:6px;">
+      <button class="btn-volver" onclick="volverAlListado()">← Volver al listado</button>
+    </div>
+
+    <h1 id="tituloFormulario">📋 Nueva Inspección de Vehículo</h1>
+
+    <form id="formInspeccion">
+
+      <!-- GRUPO 1: GENERALES -->
+      <div class="section-title">1. Información de Identificación</div>
+      <div class="grid-form">
+        <div class="field">
+          <label>Tipo de Inspección</label>
+          <select id="TIPO_INSPECCION" onchange="toggleModo(true)">
+            <option value="COMPLETA">COMPLETA (Mañana / Inicio)</option>
+            <option value="CONFIRMACION">CONFIRMACIÓN (Uso posterior - OK)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Placa <span style="color:red">*</span></label>
+          <select id="PLACA" required onchange="llenarDatosVehiculo()">
+            <option value="">— Seleccione —</option>
+          </select>
+        </div>
+        <div class="field"><label>Vehículo (Modelo)</label><input type="text" id="MODELO" readonly></div>
+        <div class="field"><label>Año</label><input type="text" id="AÑO" readonly></div>
+        <div class="field"><label>Tipo de Servicio</label><input type="text" id="TIPO_VEHICULO" readonly></div>
+
+        <div class="field">
+          <label>Conductor Asignado (Ficha)</label>
+          <input type="text" id="CONDUCTOR_ASIGNADO" readonly>
+          <div id="asignarConductorBox" class="hidden" style="margin-top:6px; display:flex; gap:6px;">
+            <select id="SELECT_CONDUCTOR_ASIGNAR" style="flex:1;"><option value="">— Seleccione conductor —</option></select>
+            <button type="button" onclick="asignarConductor(this)"
+              style="padding:8px 10px; border:none; border-radius:8px; background:var(--blue); color:#fff; font-size:11px; font-weight:700; cursor:pointer; white-space:nowrap;">
+              Asignar
+            </button>
+          </div>
+        </div>
+
+        <div class="field"><label>Fecha</label><input type="text" id="FECHA" readonly></div>
+        <div class="field"><label>Hora</label><input type="time" id="HORA"></div>
+        <div class="field"><label>Kilometraje <span style="color:red">*</span></label><input type="number" id="KILOMETRAJE" required placeholder="Ej: 154200"></div>
+        <div class="field"><label>Regional</label><input type="text" id="REGIONAL" readonly></div>
+        <div class="field"><label>Sede</label><input type="text" id="SEDE" placeholder="Lugar de inspección"></div>
+      </div>
+
+      <!-- Panel de estado automático (combustible / rendimiento / aceite) -->
+      <div id="panelEstado"></div>
+
+      <div id="bannerAutoConfirma" class="info-box hidden"></div>
+      <div id="bannerConfirma" class="config-box hidden">
+        <strong>MODO CONFIRMACIÓN:</strong> Se asume que el vehículo está en buen estado según la inspección previa. Solo actualice KM y novedades si las hay.
+      </div>
+
+      <!-- SECCIÓN QUE SE OCULTA SI ES SOLO CONFIRMACIÓN -->
+      <div id="camposDetallados">
+
+        <div class="section-title">2. Niveles de Combustible</div>
+        <div class="grid-form">
+          <div class="field"><label>Nivel Combustible</label><select id="NIVEL_COMBUSTIBLE"><option value="F">F (Lleno)</option><option value="3/4">3/4</option><option value="1/2">1/2</option><option value="1/4">1/4</option><option value="E">E (Reserva)</option></select></div>
+          <div class="field"><label>Último Tanqueo (Km)</label><input type="number" id="ULTIMO_TANQUEO"></div>
+        </div>
+
+        <div class="section-title">3. Sistema de Luces</div>
+        <div id="sec-luces" class="check-list"></div>
+
+        <div class="section-title">4. Sistema de Frenos</div>
+        <div id="sec-frenos" class="check-list"></div>
+
+        <div class="section-title">5. Neumáticos</div>
+        <div id="sec-neumaticos" class="check-list"></div>
+
+        <div class="section-title">6. Niveles y Motor</div>
+        <div id="sec-motor" class="check-list"></div>
+
+        <div class="section-title">7. Documentos y Vigencias <span class="badge">Con fecha de vencimiento</span></div>
+        <div id="sec-documentos" class="check-list"></div>
+
+        <div class="section-title">8. Accesorios y Cabina</div>
+        <div id="sec-accesorios" class="check-list"></div>
+
+        <div class="section-title">9. Exterior y Carrocería</div>
+        <div id="sec-carroceria" class="check-list"></div>
+
+        <div class="section-title">10. Equipamiento Funerario</div>
+        <div id="sec-funerario" class="check-list"></div>
+
+      </div> <!-- FIN CAMPOS DETALLADOS -->
+
+      <div class="section-title">11. Cierre de Inspección</div>
+      <div id="resumenAlertas" class="resumen-alertas"></div>
+      <div class="field">
+        <label>Observaciones Generales / Novedades</label>
+        <textarea id="OBSERVACIONES_GENERALES" placeholder="Escriba aquí cualquier novedad o detalle encontrado..." rows="3"></textarea>
+      </div>
+
+      <div class="grid-form">
+        <div class="field">
+          <label>Nombre Conductor (Entrega)</label>
+          <input type="text" id="CONDUCTOR" list="listaConductoresEntrega" placeholder="Seleccione o escriba el nombre del conductor">
+          <datalist id="listaConductoresEntrega"></datalist>
+        </div>
+        <div class="field"><label>Inspector / Entrega <span style="color:red">*</span></label><input type="text" id="INSPECTOR" readonly></div>
+        <div class="field">
+            <label>Estado Final</label>
+            <select id="ESTADO_INSPECCION">
+                <option value="OK">✅ VEHÍCULO OPERATIVO</option>
+                <option value="REVISIÓN">⚠️ REQUIERE REVISIÓN</option>
+                <option value="NO OPERATIVO">❌ NO OPERATIVO / TALLER</option>
+            </select>
+        </div>
+      </div>
+
+      <!-- ══════ FIRMA DIGITAL CON EL DEDO / MOUSE ══════ -->
+      <!-- La firma del conductor es OPCIONAL: muchas veces firma al llegar a la sede -->
+      <div class="firma-section">
+        <div class="firma-block">
+          <div class="firma-label">Firma de Responsable (Conductor) — opcional, puede firmarse después</div>
+          <div class="firma-pad-wrap" id="wrapFirmaConductor">
+            <canvas class="firma-pad" id="padFirmaConductor"></canvas>
+            <div class="firma-placeholder" id="placeholderFirmaConductor">Firme aquí con el dedo (opcional)</div>
+          </div>
+          <div class="firma-acciones">
+            <button type="button" class="btn-borrar-firma" onclick="borrarFirma('CONDUCTOR')">✖ Borrar firma</button>
+          </div>
+          <input type="hidden" id="FIRMA_CONDUCTOR">
+        </div>
+        <div class="firma-block">
+          <div class="firma-label">Firma de Inspector</div>
+          <div class="firma-pad-wrap" id="wrapFirmaInspector">
+            <canvas class="firma-pad" id="padFirmaInspector"></canvas>
+            <div class="firma-placeholder" id="placeholderFirmaInspector">Firme aquí con el dedo</div>
+          </div>
+          <div class="firma-acciones">
+            <button type="button" class="btn-borrar-firma" onclick="borrarFirma('INSPECTOR')">✖ Borrar firma</button>
+          </div>
+          <input type="hidden" id="FIRMA_INSPECTOR">
+        </div>
+      </div>
+
+      <div id="msg"></div>
+      <button type="button" class="submit" id="btnGuardar" onclick="guardarInspeccion()">Guardar Registro Completo</button>
+      <button type="button" class="pdf-btn" id="btnPDF" onclick="generarPDFInspeccion()">📄 Descargar / Compartir PDF de esta Inspección</button>
+
+    </form>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.4/jspdf.plugin.autotable.min.js"></script>
+  <script src="../assets/js/core/config.js?v=14.0"></script>
+  <script src="../assets/js/core/db.js?v=14.0"></script>
+  <script src="../assets/js/pages/inspeccion.js?v=14.0"></script>
+</body>
+</html>

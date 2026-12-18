@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.R. — Solicitudes de Apoyo</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/pages/solicitud_apoyo.css?v=14.0">
+</head>
+<body>
+
+<div class="header">
+    <div class="header-left">
+        <button class="btn-back" onclick="irAtras()">←</button>
+        <div>
+            <h1>🤝 Solicitudes de Apoyo</h1>
+            <small id="sub-info">Cargando...</small>
+        </div>
+    </div>
+    <div id="badge-pendientes" style="display:none; background:#ef4444; color:white; font-size:12px; font-weight:800; padding:5px 10px; border-radius:10px;"></div>
+</div>
+
+<div class="filtros-bar">
+    <div class="filtro on" onclick="setFiltro('disponibles', this)">⏳ Disponibles</div>
+    <div class="filtro"    onclick="setFiltro('mi_regional', this)">📍 Mi Regional</div>
+    <div class="filtro"    onclick="setFiltro('nacional', this)">🌎 Nacional</div>
+    <div class="filtro"    onclick="setFiltro('mis_aceptadas', this)">✅ Mis Aceptadas</div>
+    <div class="filtro"    onclick="setFiltro('mis_solicitudes', this)">📝 Mis Solicitudes</div>
+</div>
+
+<div class="lista" id="lista">
+    <div class="loader"><div class="spinner"></div> Cargando solicitudes...</div>
+</div>
+
+<div class="refresh-bar">
+    <button class="btn-refresh" onclick="cargar()">↻ Actualizar</button>
+</div>
+
+<div class="modal-bg" id="modal-bg">
+    <div class="modal-sheet">
+        <h3>🤝 Confirmar Apoyo</h3>
+        <p>Al aceptar, quedarás asignado a este servicio y se abrirá el formulario de salida con los datos prellenados.</p>
+        <div class="modal-ruta" id="modal-ruta-info">---</div>
+        <div class="modal-btns">
+            <button class="btn-confirmar" id="btn-confirmar-final" onclick="confirmarAceptar()">
+                ✅ ACEPTAR Y LLENAR SALIDA
+            </button>
+            <button class="btn-cancelar-m" onclick="cerrarModal()">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../assets/js/core/config.js?v=14.0"></script>
+<script src="../assets/js/core/db.js?v=14.0"></script>
+<script src="../assets/js/pages/solicitud_apoyo.js?v=14.0"></script>
+<script src="../assets/js/core/config-aplicar.js?v=14.0"></script>
+</body>
+</html>

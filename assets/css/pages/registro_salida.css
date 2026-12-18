@@ -1,0 +1,176 @@
+/* J.R. Carrozas — estilos de registro_salida.html (extraídos del HTML sin cambios) */
+        :root { 
+            --azul: #004a99; --azul-cielo: #e3f2fd; 
+            --blanco: #ffffff; --gris: #546e7a; --verde-wa: #25D366;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--azul-cielo); font-family: 'DM Sans', sans-serif; color: var(--azul); padding: 10px; }
+        .container { max-width: 650px; margin: 0 auto; background: var(--blanco); border-radius: 20px; box-shadow: 0 10px 25px rgba(0,74,153,0.1); overflow: hidden; }
+        .header { background: var(--azul); color: var(--blanco); padding: 20px; text-align: center; }
+        .header h2 { font-size: 18px; }
+        .header p  { font-size: 11px; opacity: 0.8; font-weight: bold; margin-top: 4px; }
+        .content { padding: 20px; }
+        .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--gris); margin: 20px 0 10px; padding-bottom: 5px; font-weight: 700; display: flex; align-items: center; gap: 8px; border-bottom: 2px solid var(--azul-cielo); }
+        label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; color: var(--azul); text-transform: uppercase; }
+        input, select, textarea { width: 100%; padding: 10px; margin-bottom: 12px; border: 2px solid var(--azul-cielo); border-radius: 10px; font-family: inherit; color: var(--azul); background: #f8fbff; font-size: 14px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--azul); }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        /* ── BANNER APOYO ── */
+        #banner-apoyo { display: none; background: #fff9db; border: 1.5px dashed #fab005; color: #856404; padding: 10px; border-radius: 12px; margin-bottom: 15px; font-size: 12px; text-align: center; font-weight: 700; }
+
+        /* ── BANNER MODO EDICIÓN ── */
+        #banner-edicion {
+            display: none;
+            background: linear-gradient(135deg, #fef3c7, #fffbeb);
+            border: 2px solid #f59e0b;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            animation: fadeIn 0.4s ease;
+        }
+        #banner-edicion .edit-titulo {
+            font-size: 13px; font-weight: 800; color: #92400e;
+            display: flex; align-items: center; gap: 8px; margin-bottom: 4px;
+        }
+        #banner-edicion .edit-desc {
+            font-size: 11px; color: #a16207; line-height: 1.5;
+        }
+        #banner-edicion .edit-id {
+            font-size: 10px; color: #d97706; font-weight: 700;
+            margin-top: 6px; font-family: monospace;
+        }
+
+        /* ── KIT DE CARRETERA ── */
+        .kit-selector { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+        .kit-opcion {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 14px; border-radius: 12px;
+            border: 2px solid #e3f2fd; cursor: pointer;
+            transition: all 0.2s ease; background: #f8fbff;
+        }
+        .kit-opcion:hover { border-color: #90caf9; background: #e3f2fd; }
+        .kit-opcion input[type="radio"] { display: none; }
+        .kit-opcion .kit-icono { font-size: 22px; flex-shrink: 0; }
+        .kit-opcion .kit-texto { flex: 1; }
+        .kit-opcion .kit-titulo { font-size: 13px; font-weight: 700; color: var(--azul); }
+        .kit-opcion .kit-desc   { font-size: 11px; color: var(--gris); margin-top: 2px; }
+        .kit-opcion .kit-check  { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #90caf9; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .kit-opcion.sel-completo   { border-color: #16a34a; background: #f0fdf4; }
+        .kit-opcion.sel-completo   .kit-check { background: #16a34a; border-color: #16a34a; }
+        .kit-opcion.sel-completo   .kit-check::after { content: '✓'; color: white; font-size: 11px; font-weight: 900; }
+        .kit-opcion.sel-incompleto { border-color: #d97706; background: #fffbeb; }
+        .kit-opcion.sel-incompleto .kit-check { background: #d97706; border-color: #d97706; }
+        .kit-opcion.sel-incompleto .kit-check::after { content: '!'; color: white; font-size: 11px; font-weight: 900; }
+        .kit-opcion.sel-no-tiene   { border-color: #dc2626; background: #fef2f2; }
+        .kit-opcion.sel-no-tiene   .kit-check { background: #dc2626; border-color: #dc2626; }
+        .kit-opcion.sel-no-tiene   .kit-check::after { content: '✗'; color: white; font-size: 11px; font-weight: 900; }
+        .kit-alerta { display: none; padding: 10px 14px; border-radius: 10px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+        .kit-alerta.inc { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; display: block; }
+        .kit-alerta.no  { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; display: block; }
+
+        /* ── ALERTAS VEHÍCULO ── */
+        .alerta-vehiculo { display: none; border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; font-size: 13px; line-height: 1.6; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:none; } }
+        .alerta-vehiculo.en-taller    { background: #fef2f2; border: 2px solid #ef4444; }
+        .alerta-vehiculo.en-taller .av-titulo { font-size: 17px; font-weight: 900; color: #991b1b; margin: 6px 0 4px; }
+        .av-bloqueo { background: #ef4444; color: white; border-radius: 10px; padding: 10px 14px; margin-top: 12px; font-size: 12px; font-weight: 800; text-align: center; }
+        .alerta-vehiculo.mant-vencido { background: #fef2f2; border: 2px solid #fca5a5; }
+        .alerta-vehiculo.mant-proximo { background: #fffbeb; border: 2px solid #fcd34d; }
+        .alerta-vehiculo.al-dia       { background: #f0fdf4; border: 2px solid #86efac; }
+        .km-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(0,0,0,0.06); border-radius: 8px; padding: 5px 10px; font-size: 13px; font-weight: 800; margin-top: 8px; }
+        .km-progreso-wrap { margin-top: 12px; background: rgba(0,0,0,0.05); border-radius: 10px; overflow: hidden; height: 10px; }
+        .km-progreso-bar  { height: 100%; border-radius: 10px; transition: width 0.5s ease; }
+
+        /* ── DUPLICADO WARNING ── */
+        #banner-duplicado {
+            display: none;
+            background: #fef2f2;
+            border: 2px solid #ef4444;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+            animation: fadeIn 0.3s ease;
+        }
+        #banner-duplicado .dup-titulo {
+            font-size: 13px; font-weight: 800; color: #991b1b;
+            display: flex; align-items: center; gap: 6px;
+        }
+        #banner-duplicado .dup-desc {
+            font-size: 11px; color: #b91c1c; margin-top: 5px; line-height: 1.5;
+        }
+        #banner-duplicado .dup-btn {
+            margin-top: 10px; background: #991b1b; color: white;
+            border: none; border-radius: 10px; padding: 9px 16px;
+            font-size: 12px; font-weight: 800; cursor: pointer;
+            font-family: inherit; width: 100%;
+        }
+
+        /* ── FOTOS / FIRMA / BOTONES ── */
+        .upload-container { border: 2px dashed var(--azul); border-radius: 15px; padding: 15px; text-align: center; background: #f0f7ff; cursor: pointer; margin-bottom: 12px; }
+        .preview-gallery  { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+        .thumb-wrap { position: relative; width: 100%; aspect-ratio: 1/1; }
+        .thumb-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; border: 1px solid var(--azul-cielo); }
+        .btn-del { position: absolute; top: -5px; right: -5px; background: #ff4444; color: white; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        canvas { border: 2px dashed var(--azul-cielo); border-radius: 12px; width: 100%; height: 140px; background: #fff; touch-action: none; }
+        .acciones { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .btn-accion-guardar { width: 100%; padding: 16px; border: none; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; background: var(--azul); color: white; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 14px rgba(0,74,153,0.25); transition: 0.2s; font-family: inherit; }
+        .btn-accion-guardar.modo-edicion { background: #d97706; box-shadow: 0 4px 14px rgba(217,119,6,0.3); }
+        .btn-accion-wa    { width: 100%; padding: 16px; border: none; border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer; background: #25D366; color: white; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-accion-fotos { width: 100%; padding: 14px; border: none; border-radius: 14px; font-weight: 700; background: #128C7E; color: white; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-accion-volver { width: 100%; padding: 13px; border: 1.5px solid #e2e8f0; border-radius: 14px; font-weight: 600; background: transparent; color: #94a3b8; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; font-family: inherit; }
+        .instruccion-fotos { background: #fff9e6; border: 1px solid #f59e0b; border-radius: 12px; padding: 12px 14px; font-size: 12px; color: #92400e; text-align: center; display: none; }
+        #progreso-steps { display:none; background:#f0f7ff; border:1px solid #c7dff7; border-radius:12px; padding:12px 15px; margin-bottom:14px; font-size:12px; }
+        #progreso-steps div { padding: 3px 0; color: #546e7a; }
+        #progreso-steps div.ok   { color: #15803d; font-weight: 700; }
+        #progreso-steps div.err  { color: #dc2626; font-weight: 700; }
+        #progreso-steps div.act  { color: #004a99; font-weight: 700; }
+
+        /* ── 🆕 BOTÓN CHECKLIST DE SALIDA ── */
+        #bloque-checklist { margin: 4px 0 16px; }
+        .btn-checklist {
+            width: 100%; padding: 14px; border: none; border-radius: 14px;
+            font-weight: 800; font-size: 13px; cursor: pointer;
+            background: #eef5ff; color: var(--azul); border: 2px solid #bcdcfb;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            font-family: inherit; transition: 0.2s;
+        }
+        .btn-checklist:active { transform: scale(0.98); }
+        .btn-checklist.hecho { background: #f0fdf4; border-color: #86efac; color: #15803d; }
+        .checklist-estado { text-align: center; font-size: 11px; color: var(--gris); margin-top: 6px; font-weight: 600; }
+
+        /* ── 🆕 MODAL CHECKLIST ── */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(0,26,60,0.55);
+            z-index: 9998; align-items: flex-end; justify-content: center;
+        }
+        .modal-overlay.visible { display: flex; }
+        .modal-checklist {
+            background: var(--blanco); width: 100%; max-width: 650px;
+            border-radius: 22px 22px 0 0; max-height: 90vh; display: flex;
+            flex-direction: column; animation: fadeIn 0.25s ease;
+        }
+        .modal-header {
+            padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 2px solid var(--azul-cielo); position: sticky; top: 0; background: var(--blanco);
+            border-radius: 22px 22px 0 0;
+        }
+        .modal-header h3 { font-size: 15px; color: var(--azul); }
+        .modal-cerrar { background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 50%; font-size: 14px; color: #64748b; cursor: pointer; }
+        .modal-body { padding: 16px 20px; overflow-y: auto; }
+        .modal-footer { padding: 14px 20px; border-top: 2px solid var(--azul-cielo); }
+        .btn-checklist-guardar {
+            width: 100%; padding: 15px; border: none; border-radius: 14px; font-weight: 800;
+            font-size: 14px; cursor: pointer; background: var(--azul); color: white; font-family: inherit;
+        }
+        .checklist-aviso-previo {
+            background: #eef5ff; border: 1.5px dashed #90caf9; border-radius: 12px;
+            padding: 10px 12px; font-size: 11px; color: #004a99; margin-bottom: 14px; font-weight: 600;
+        }
+        .checklist-info-servicio {
+            background: #f8fbff; border: 1.5px solid var(--azul-cielo); border-radius: 12px;
+            padding: 10px 12px; font-size: 12px; color: var(--azul); margin-bottom: 14px; font-weight: 700;
+            display: flex; align-items: center; gap: 8px;
+        }
+        #canvas-chk { border: 2px dashed var(--azul-cielo); border-radius: 12px; width: 100%; height: 110px; background: #fff; touch-action: none; }
+    

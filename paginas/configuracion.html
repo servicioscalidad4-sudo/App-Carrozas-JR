@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.R. — Configuración del Sistema</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/pages/configuracion.css?v=14.0">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <div class="app-name">⚙️ Configuración</div>
+        <div class="app-sub">Panel Administrador</div>
+    </div>
+    <div class="nav-section">
+        <div class="nav-section-label">Ajustes</div>
+        <div class="nav-item active" onclick="mostrar('apariencia',this)"><span class="icon">🎨</span>Apariencia</div>
+        <div class="nav-item" onclick="mostrar('usuarios',this)"><span class="icon">👥</span>Usuarios</div>
+        <div class="nav-item" onclick="mostrar('permisos',this)"><span class="icon">🔒</span>Permisos</div>
+        <div class="nav-item" onclick="mostrar('regionales',this)"><span class="icon">📍</span>Regionales</div>
+        <div class="nav-item" onclick="mostrar('sistema',this)"><span class="icon">🛠️</span>Sistema</div>
+    </div>
+    <div class="sidebar-footer">
+        <a href="dashboard.html" class="btn-volver-dash">← Dashboard</a>
+    </div>
+</aside>
+
+<main class="main">
+
+    <!-- ══ APARIENCIA ══ -->
+    <section class="seccion activa" id="sec-apariencia">
+        <div class="page-header">
+            <h1>🎨 Apariencia</h1>
+            <p>Los cambios se aplican a toda la aplicación al guardar</p>
+        </div>
+
+        <div class="card">
+            <div class="card-title">🖼️ Logo y Nombre</div>
+            <div class="logo-drop" onclick="document.getElementById('logo-input').click()">
+                <div class="icon">📁</div>
+                <p>Toca para subir tu logo</p>
+                <small>PNG, JPG — Máx. 2MB</small>
+                <input type="file" id="logo-input" accept="image/*" hidden onchange="previewLogo(this)">
+                <img id="logo-preview">
+            </div>
+            <div class="grid-2" style="margin-top:14px;">
+                <div class="form-group">
+                    <label>Nombre de la Empresa</label>
+                    <input type="text" id="nombre-empresa" placeholder="J.R. CARROZAS" value="J.R. CARROZAS">
+                </div>
+                <div class="form-group">
+                    <label>Slogan</label>
+                    <input type="text" id="slogan-empresa" placeholder="Servicio Funerario Nacional">
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">✨ Temas Predefinidos</div>
+            <div class="temas-grid">
+                <div class="tema-card sel" onclick="aplicarTema('#1e3a8a','#25D366',this)">
+                    <div class="tema-top" style="background:#1e3a8a"></div>
+                    <div class="tema-bottom" style="background:#dbeafe"></div>
+                    <div class="tema-label">Clásico</div>
+                </div>
+                <div class="tema-card" onclick="aplicarTema('#7c3aed','#f59e0b',this)">
+                    <div class="tema-top" style="background:#7c3aed"></div>
+                    <div class="tema-bottom" style="background:#f5f3ff"></div>
+                    <div class="tema-label">Morado</div>
+                </div>
+                <div class="tema-card" onclick="aplicarTema('#0f172a','#38bdf8',this)">
+                    <div class="tema-top" style="background:#0f172a"></div>
+                    <div class="tema-bottom" style="background:#1e293b"></div>
+                    <div class="tema-label">Oscuro</div>
+                </div>
+                <div class="tema-card" onclick="aplicarTema('#065f46','#fbbf24',this)">
+                    <div class="tema-top" style="background:#065f46"></div>
+                    <div class="tema-bottom" style="background:#ecfdf5"></div>
+                    <div class="tema-label">Verde</div>
+                </div>
+                <div class="tema-card" onclick="aplicarTema('#9f1239','#fb923c',this)">
+                    <div class="tema-top" style="background:#9f1239"></div>
+                    <div class="tema-bottom" style="background:#fff1f2"></div>
+                    <div class="tema-label">Rojo</div>
+                </div>
+                <div class="tema-card" onclick="aplicarTema('#0c4a6e','#06b6d4',this)">
+                    <div class="tema-top" style="background:#0c4a6e"></div>
+                    <div class="tema-bottom" style="background:#e0f2fe"></div>
+                    <div class="tema-label">Cielo</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">🎨 Color Personalizado</div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Color Primario (barras, botones, headers)</label>
+                    <div class="color-row">
+                        <input type="color" id="color-primario" value="#1e3a8a" oninput="actualizarColor()">
+                        <div class="color-hex" id="hex-primario" style="background:#1e3a8a; color:white;">#1e3a8a</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Color de Acento (WhatsApp, éxito)</label>
+                    <div class="color-row">
+                        <input type="color" id="color-acento" value="#25D366" oninput="actualizarColor()">
+                        <div class="color-hex" id="hex-acento" style="background:#25D366; color:white;">#25D366</div>
+                    </div>
+                </div>
+            </div>
+            <!-- Preview en vivo -->
+            <div class="preview-bar" id="preview-bar" style="background:#1e3a8a;">
+                <span>👁️</span> Preview — así se verán los headers y botones
+            </div>
+        </div>
+
+        <button class="btn-guardar" onclick="guardarApariencia()">💾 GUARDAR Y APLICAR A TODA LA APP</button>
+    </section>
+
+    <!-- ══ USUARIOS ══ -->
+    <section class="seccion" id="sec-usuarios">
+        <div class="page-header"><h1>👥 Usuarios</h1><p>Gestiona conductores, coordinadores y administradores</p></div>
+        <div class="stats-grid">
+            <div class="stat-card"><div class="stat-num" id="s-total">—</div><div class="stat-label">Total</div></div>
+            <div class="stat-card"><div class="stat-num" id="s-cond">—</div><div class="stat-label">Conductores</div></div>
+            <div class="stat-card"><div class="stat-num" id="s-admin">—</div><div class="stat-label">Admins</div></div>
+        </div>
+        <div class="card">
+            <div class="card-title" style="justify-content:space-between;">
+                <span>📋 Lista de Usuarios</span>
+                <button class="btn-sm btn-edit" onclick="abrirModal(null)">+ Nuevo</button>
+            </div>
+            <div id="lista-usuarios"><p style="text-align:center;color:#94a3b8;padding:20px;font-size:13px;">Cargando...</p></div>
+        </div>
+    </section>
+
+    <!-- ══ PERMISOS ══ -->
+    <section class="seccion" id="sec-permisos">
+        <div class="page-header"><h1>🔒 Permisos</h1><p>Define qué puede hacer cada rol</p></div>
+        <div class="card">
+            <div class="card-title">🚗 Conductor</div>
+            <div class="permiso-row"><div class="permiso-info"><h4>Registrar Salidas</h4><p>Puede crear nuevos registros de salida</p></div><label class="toggle"><input type="checkbox" checked id="p1"><span class="slider"></span></label></div>
+            <div class="permiso-row"><div class="permiso-info"><h4>Reportar Averías</h4><p>Puede enviar reportes de fallas</p></div><label class="toggle"><input type="checkbox" checked id="p2"><span class="slider"></span></label></div>
+            <div class="permiso-row"><div class="permiso-info"><h4>Ver Estado de Flota</h4><p>Puede ver el estado de los vehículos</p></div><label class="toggle"><input type="checkbox" checked id="p3"><span class="slider"></span></label></div>
+            <div class="permiso-row"><div class="permiso-info"><h4>Ver Historial Propio</h4><p>Puede ver sus propios traslados y averías</p></div><label class="toggle"><input type="checkbox" checked id="p4"><span class="slider"></span></label></div>
+        </div>
+        <div class="card">
+            <div class="card-title">📋 Coordinador</div>
+            <div class="permiso-row"><div class="permiso-info"><h4>Ver Todos los Traslados</h4><p>Acceso al historial completo de salidas</p></div><label class="toggle"><input type="checkbox" checked id="p5"><span class="slider"></span></label></div>
+            <div class="permiso-row"><div class="permiso-info"><h4>Registrar Llegadas</h4><p>Puede marcar vehículos como recibidos</p></div><label class="toggle"><input type="checkbox" checked id="p6"><span class="slider"></span></label></div>
+            <div class="permiso-row"><div class="permiso-info"><h4>Gestionar Taller</h4><p>Puede registrar mantenimientos</p></div><label class="toggle"><input type="checkbox" id="p7"><span class="slider"></span></label></div>
+        </div>
+        <div class="card">
+            <div class="card-title">👑 Administrador</div>
+            <div style="background:#dcfce7; border-radius:10px; padding:13px; font-size:13px; color:#15803d; font-weight:600;">✅ Acceso completo a todas las funciones. No se puede restringir.</div>
+        </div>
+        <button class="btn-guardar verde" onclick="guardarPermisos()">💾 GUARDAR PERMISOS</button>
+    </section>
+
+    <!-- ══ REGIONALES ══ -->
+    <section class="seccion" id="sec-regionales">
+        <div class="page-header"><h1>📍 Regionales</h1><p>Ciudades y sedes de operación</p></div>
+        <div class="card">
+            <div class="card-title">➕ Nueva Regional</div>
+            <div class="grid-2">
+                <div class="form-group"><label>Ciudad</label><input type="text" id="r-ciudad" placeholder="Ej: Bogotá"></div>
+                <div class="form-group"><label>Teléfono</label><input type="text" id="r-tel" placeholder="3XXXXXXXXX"></div>
+            </div>
+            <div class="form-group"><label>Dirección</label><input type="text" id="r-dir" placeholder="Calle 10 # 5-20"></div>
+            <button class="btn-guardar btn-add" onclick="agregarRegional()">+ AGREGAR</button>
+        </div>
+        <div class="card">
+            <div class="card-title">🗺️ Regionales Activas</div>
+            <div id="lista-regionales"></div>
+        </div>
+    </section>
+
+    <!-- ══ SISTEMA ══ -->
+    <section class="seccion" id="sec-sistema">
+        <div class="page-header"><h1>🛠️ Sistema</h1><p>Ajustes técnicos y notificaciones</p></div>
+        <div class="card">
+            <div class="card-title">💬 WhatsApp</div>
+            <div class="form-group"><label>Número Coordinador Principal</label><input type="text" id="wa-coord" placeholder="573XXXXXXXXX"></div>
+            <div class="form-group"><label>Número Logística</label><input type="text" id="wa-log" placeholder="573XXXXXXXXX"></div>
+        </div>
+        <div class="card">
+            <div class="card-title">🔔 Alertas</div>
+            <div class="permiso-row"><div class="permiso-info"><h4>Alerta de Mantenimiento Próximo</h4><p>Avisar cuando hay mantenimiento en menos de 7 días</p></div><label class="toggle"><input type="checkbox" checked id="a1"><span class="slider"></span></label></div>
+            <div class="permiso-row"><div class="permiso-info"><h4>Alerta de KM Alto</h4><p>Avisar cuando se supera el límite sin mantenimiento</p></div><label class="toggle"><input type="checkbox" checked id="a2"><span class="slider"></span></label></div>
+            <div class="form-group" style="margin-top:12px;"><label>Límite de KM para alerta</label><input type="text" id="km-limite" value="5000" placeholder="5000"></div>
+        </div>
+        <div class="card">
+            <div class="card-title">💾 Servidor de datos</div>
+            <div id="bd-estado" style="background:var(--fondo); border-radius:10px; padding:13px; font-size:13px; color:var(--gris); margin-bottom:14px; border:1.5px solid var(--borde); line-height:1.7;">Consultando…</div>
+            <button class="btn-guardar" style="background:#0ea5e9; margin-top:8px;" onclick="probarServidores()">🔌 PROBAR CONEXIÓN CON EL SERVIDOR</button>
+            <button class="btn-guardar" style="background:#64748b; margin-top:8px;" onclick="limpiarCache()">🗑️ LIMPIAR CACHÉ LOCAL</button>
+            <p style="font-size:12px; color:var(--gris); margin-top:10px;">La dirección de la API se define en <b>assets/js/core/config.js</b> (API_URL).</p>
+        </div>
+        <button class="btn-guardar" onclick="guardarSistema()">💾 GUARDAR CONFIGURACIÓN</button>
+    </section>
+
+</main>
+
+<!-- MODAL USUARIO -->
+<div class="modal-bg" id="modal-bg">
+    <div class="modal">
+        <h3 id="modal-titulo">➕ Nuevo Usuario</h3>
+        <input type="hidden" id="m-id">
+        <div class="form-group"><label>Nombre Completo *</label><input type="text" id="m-nombre" placeholder="Nombre completo"></div>
+        <div class="grid-2">
+            <div class="form-group"><label>Usuario / Cédula *</label><input type="text" id="m-usuario" placeholder="1094939736"></div>
+            <div class="form-group"><label>Contraseña *</label><input type="password" id="m-password" placeholder="••••"></div>
+        </div>
+        <div class="grid-2">
+            <div class="form-group"><label>Teléfono</label><input type="text" id="m-tel" placeholder="3XXXXXXXXX"></div>
+            <div class="form-group"><label>Rol</label>
+                <select id="m-rol">
+                    <option value="conductor">Conductor</option>
+                    <option value="coordinador">Coordinador</option>
+                    <option value="admin">Administrador</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-btns">
+            <button class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
+            <button class="btn-guardar" style="flex:2; margin-top:0;" onclick="guardarUsuario()">GUARDAR</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../assets/js/core/config.js?v=14.0"></script>
+<script src="../assets/js/core/db.js?v=14.0"></script>
+<script src="../assets/js/pages/configuracion.js?v=14.0"></script>
+<script src="../assets/js/core/config-aplicar.js?v=14.0"></script>
+</body>
+</html>

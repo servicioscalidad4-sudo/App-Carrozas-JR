@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.R. — Panel Coordinador Nacional</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="../assets/css/pages/panel_coordinador_nacional.css?v=14.0">
+</head>
+<body>
+
+<!-- ── SISTEMA DE NOTIFICACIÓN PUSH: LISTAS "VER TODO" ── -->
+<div class="push-overlay" id="push-overlay" onclick="cerrarPush()"></div>
+<div class="push-notif" id="push-notif">
+    <button class="push-close-btn" onclick="cerrarPush()" title="Cerrar">✕</button>
+    <div class="push-barra-top"></div>
+    <div class="push-header">
+        <div class="push-icono">🌎</div>
+        <div class="push-app-info"><div class="push-app-name">J.R. Carrozas — Nacional</div></div>
+    </div>
+    <div class="push-titulo" id="push-titulo-txt">Detalle</div>
+    <div id="push-alertas-body"></div>
+    <button class="push-btn-ver" onclick="cerrarPush()">Entendido</button>
+</div>
+
+<!-- ── PANEL INDIVIDUAL DE CARROZA (bottom sheet) ── -->
+<div class="veh-overlay" id="veh-overlay" onclick="cerrarPanelCarroza()"></div>
+<div class="veh-sheet" id="veh-sheet">
+    <div class="veh-sheet-head">
+        <div>
+            <h2 id="vmPlaca">—</h2>
+            <div class="sub" id="vmSub">—</div>
+        </div>
+        <button onclick="cerrarPanelCarroza()" title="Cerrar">✕</button>
+    </div>
+    <div class="veh-sheet-body" id="vmBody">
+        <div style="text-align:center;padding:40px 0;color:var(--gris);">Cargando información de la carroza...</div>
+    </div>
+</div>
+
+<header>
+    <div class="logo-small">J.R. COORDINADOR NACIONAL</div>
+    <div class="header-actions">
+        <button class="btn-bell" onclick="mostrarAlertas()" title="Alertas">
+            🔔
+            <div id="badge-alertas" class="badge-rojo" style="top:-6px; right:-6px; min-width:20px; height:20px; font-size:10px;">0</div>
+        </button>
+        <button onclick="cerrarSesion()" class="btn-salir">SALIR</button>
+    </div>
+</header>
+
+<div class="welcome-box">
+    <h1 id="txt-nombre">Hola...</h1>
+    <p>Vista nacional 360° — todas las regionales</p>
+    <div class="clock" id="clockTxt">—</div>
+</div>
+
+<!-- ── CENTRO DE CONTROL NACIONAL ── -->
+<div class="monitor-mini cc-card">
+    <div class="cc-pulse-row">
+        <span class="cc-pulse"></span>
+        <span class="txt">CENTRO DE CONTROL NACIONAL — TIEMPO REAL</span>
+    </div>
+    <div class="cc-grid">
+        <div class="cc-stat"><div class="num" id="ccDisponibles">—</div><div class="lbl">Disponibles</div></div>
+        <div class="cc-stat"><div class="num" id="ccServicio">—</div><div class="lbl">En servicio</div></div>
+        <div class="cc-stat"><div class="num" id="ccTaller">—</div><div class="lbl">En taller</div></div>
+        <div class="cc-stat"><div class="num" id="ccAuxiliares">—</div><div class="lbl">Auxiliares en ruta</div></div>
+        <div class="cc-stat"><div class="num" id="ccSolicitudes">—</div><div class="lbl">Apoyos pendientes</div></div>
+        <div class="cc-stat"><div class="num" id="ccAlertas">—</div><div class="lbl">Alertas activas</div></div>
+    </div>
+    <button class="cc-alert-btn" onclick="mostrarAlertas()">🚨 <span id="ccAlertTxt">0 alertas críticas</span></button>
+</div>
+
+<!-- ── ACCESOS RÁPIDOS A CADA SECCIÓN ── -->
+<div class="menu-group-label">Accesos rápidos</div>
+<div class="menu-conductor">
+    <a href="javascript:void(0)" onclick="irASeccion('auxiliaresSection')" class="card-condu"><i>🧑‍✈️</i><span>Auxiliares</span></a>
+    <a href="javascript:void(0)" onclick="irASeccion('solicitudesSection')" class="card-condu">
+        <div id="badge-solicitudes" class="badge-rojo">0</div>
+        <i>🆘</i><span>Apoyo</span>
+    </a>
+    <a href="javascript:void(0)" onclick="irASeccion('averiasSection')" class="card-condu">
+        <div id="badge-averias" class="badge-rojo">0</div>
+        <i>⚠️</i><span>Averías</span>
+    </a>
+    <a href="javascript:void(0)" onclick="irASeccion('checklistSection')" class="card-condu">
+        <div id="badge-checklist" class="badge-rojo">0</div>
+        <i>📝</i><span>Entregas</span>
+    </a>
+    <a href="javascript:void(0)" onclick="irASeccion('trasladosSection')" class="card-condu"><i>🏁</i><span>Traslados</span></a>
+    <a href="javascript:void(0)" onclick="irASeccion('flotaSection')" class="card-condu"><i>🚐</i><span>Flota</span></a>
+</div>
+
+<!-- ── KPIs ── -->
+<div class="monitor-mini">
+    <h2>Indicadores Nacionales</h2>
+    <div class="kpi-grid" id="kpiGrid"></div>
+</div>
+
+<!-- ── 1) AUXILIARES EN SERVICIO AHORA ── -->
+<div class="monitor-mini" id="auxiliaresSection">
+    <h2>Auxiliares en Servicio Ahora <button class="btn-ver-todo" onclick="mostrarAuxiliares()">VER TODO</button></h2>
+    <div class="sub-hint">Conductores/auxiliares con un traslado abierto en este momento, todas las regionales</div>
+    <table><tbody id="tabla-auxiliares"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+</div>
+
+<!-- ── 2) SOLICITUDES DE APOYO — TODAS LAS REGIONALES ── -->
+<div class="monitor-mini" id="solicitudesSection">
+    <h2>Solicitudes de Apoyo <button class="btn-ver-todo" onclick="mostrarSolicitudes()">VER TODO</button></h2>
+    <div class="sub-hint">Todas las regionales — hoja "solicitud_apoyo"</div>
+    <table><tbody id="tabla-solicitudes"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+</div>
+
+<!-- ── 3) AVERÍAS EN CURSO — TODAS LAS REGIONALES ── -->
+<div class="monitor-mini" id="averiasSection">
+    <h2>Averías en Curso <button class="btn-ver-todo" onclick="mostrarAverias()">VER TODO</button></h2>
+    <div class="sub-hint">Todas las regionales</div>
+    <table><tbody id="tabla-averias"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+</div>
+
+<!-- ── 4) NOVEDADES EN ENTREGA DE VEHÍCULOS — TODAS LAS REGIONALES ── -->
+<div class="monitor-mini" id="checklistSection">
+    <h2>Novedades en Entrega de Vehículos <button class="btn-ver-todo" onclick="mostrarNovedadesChecklist()">VER TODO</button></h2>
+    <div class="sub-hint">Todas las regionales</div>
+    <table><tbody id="tabla-checklist"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+</div>
+
+<!-- ── 5) TRASLADOS RECIENTES — TODAS LAS REGIONALES ── -->
+<div class="monitor-mini" id="trasladosSection">
+    <h2>Traslados Recientes <button class="btn-ver-todo" onclick="mostrarTraslados()">VER TODO</button></h2>
+    <div class="sub-hint">Todas las regionales</div>
+    <table><tbody id="tabla-traslados"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+</div>
+
+<!-- ── 6) ESTADO DE FLOTA GENERAL — TODAS LAS REGIONALES ── -->
+<div class="monitor-mini" id="flotaSection">
+    <h2>Estado de Flota General</h2>
+    <div class="sub-hint">Todas las regionales — toca una carroza para ver su detalle completo</div>
+    <input type="text" class="fleet-search" id="fleetSearch" placeholder="Buscar placa, regional o estado...">
+    <div id="fleetList"><div class="fleet-empty">Cargando flota...</div></div>
+    <button class="btn-ver-todo" id="btnToggleFlota" style="width:100%; margin-top:10px; padding:10px; display:none;" onclick="toggleFlotaExpandida()">Ver todas las carrozas</button>
+</div>
+
+<!-- FOOTER -->
+<div class="monitor-mini" style="text-align:center; margin-bottom:30px;">
+    <div style="font-size:10px; color:#94a3b8; font-weight:600; text-transform:uppercase;">Diseñado & Desarrollado por</div>
+    <div style="font-size:15px; font-weight:800; color:#001a70; margin-top:4px;">Zaider J. Buitrago A.</div>
+    <div style="font-size:10px; color:#a5b4fc; font-weight:700; margin-top:7px;">J.R. CARROZAS © 2026</div>
+</div>
+
+<!-- Conector real de la app (mismo que usan panel_conductor / panel_coordinador / panel_automotor / dashboard) -->
+<script src="../assets/js/core/config.js?v=14.0"></script>
+<script src="../assets/js/core/db.js?v=14.0"></script>
+<script src="../assets/js/pages/panel_coordinador_nacional.1.js?v=14.0"></script>
+<script src="../assets/js/pages/panel_coordinador_nacional.2.js?v=14.0"></script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.R. — Panel de Control</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/pages/dashboard.css?v=14.0">
+</head>
+<body>
+
+<header>
+    <div class="logo-text">J.R. CARROZAS</div>
+    <div class="header-derecha">
+        <!-- CAMPANA: notificaciones de TODAS las regionales (vista nacional) -->
+        <div class="campana-wrap" id="campana-wrap">
+            <button class="btn-campana" id="btn-campana" onclick="toggleCampana()" title="Notificaciones — todas las regionales">
+                <span class="icono">🔔</span>
+                <span class="badge-campana" id="badge-campana">0</span>
+            </button>
+            <div class="campana-dropdown" id="campana-dropdown">
+                <div class="campana-dropdown-header">
+                    <span>⚠️ Notificaciones — Nacional</span>
+                    <span class="marcar-todas" onclick="marcarTodasLeidas(event)">Marcar todas ✓</span>
+                </div>
+                <div id="campana-lista">
+                    <div class="campana-vacio">Cargando...</div>
+                </div>
+            </div>
+        </div>
+        <div class="user-info">
+            <span id="user-name">Cargando...</span>
+            <small>PANEL ADMINISTRATIVO</small>
+            <button onclick="cerrarSesion()" class="btn-salir">Cerrar Sesión</button>
+        </div>
+    </div>
+</header>
+
+<div class="grid-menu">
+    <a href="#" class="card" onclick="abrirModalSalidas(); return false;"><i>🚚</i><h3>Salidas</h3></a>
+    <a href="registro_llegada.html" class="card"><i>🏁</i><h3>Llegadas</h3></a>
+    <a href="taller.html" class="card"><i>🔧</i><h3>Taller</h3></a>
+    <a href="tanqueo.html" class="card"><i>⛽</i><h3>Tanqueo</h3></a>
+    <a href="checklist_salida.html" class="card"><i>📋</i><h3>Checklists</h3></a>
+    <a href="flota.html" class="card"><i>🚗</i><h3>Flota</h3></a>
+    <a href="configuracion.html" class="card"><i>⚙️</i><h3>Config</h3></a>
+    <a href="solicitud_apoyo.html" class="card"><i>🤝</i><h3>Ver Apoyos</h3></a>
+    <a href="crear_apoyo.html" class="card"><i>📤</i><h3>Crear Apoyo</h3></a>
+</div>
+
+<div class="dashboard-grid">
+    <div>
+        <div class="monitor">
+            <h2>🚗 Monitor de Flota</h2>
+            <div class="tabla-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Placa</th>
+                            <th class="col-modelo">Modelo</th>
+                            <th>Kilometraje</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-flota">
+                        <tr><td colspan="4" style="text-align:center; color:#94a3b8;">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="monitor">
+            <h2>🏁 Últimas Llegadas</h2>
+            <div class="tabla-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Placa</th>
+                            <th>Hora Ingreso</th>
+                            <th>Total KM</th>
+                            <th>Estado Entrega</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-llegadas">
+                        <tr><td colspan="5" style="text-align:center; color:#94a3b8;">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div>
+        <div class="monitor" style="border: 2px solid #fee2e2;">
+            <h2 style="color: var(--rojo);">⚠️ Averías Recientes</h2>
+            <div id="lista-averias">
+                <p style="text-align:center; font-size:12px; color:#94a3b8;">Buscando...</p>
+            </div>
+        </div>
+
+        <div class="monitor">
+            <h2>✅ Últimos Checklists de Salida</h2>
+            <div class="tabla-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Placa</th>
+                            <th class="col-modelo">Conductor</th>
+                            <th>Salida / Entrada</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-checklist">
+                        <tr><td colspan="5" style="text-align:center; color:#94a3b8;">Cargando...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="../assets/js/core/config.js?v=14.0"></script>
+<script src="../assets/js/core/db.js?v=14.0"></script>
+<script src="../assets/js/core/push-subscribe.js?v=14.0"></script>
+<!-- ══ MODAL: LISTA DE SALIDAS ══ -->
+<div class="modal-overlay" id="modal-salidas" onclick="if(event.target===this)cerrarModalSalidas()">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h2>📋 Salidas</h2>
+            <div class="modal-acciones">
+                <a href="registro_salida.html" class="btn-nueva">➕ Nueva salida</a>
+                <button class="modal-cerrar" onclick="cerrarModalSalidas()" aria-label="Cerrar">✕</button>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div class="buscador-wrap">
+                <input type="text" class="buscador-input" id="buscador" placeholder="Buscar por placa, conductor, fallecido, ruta, fecha..." oninput="filtrarSalidas()">
+                <select class="filtro-select" id="filtro-regional" onchange="filtrarSalidas()">
+                    <option value="">Todas las regionales</option>
+                </select>
+                <button class="btn-limpiar" onclick="limpiarBusqueda()">✕ Limpiar</button>
+            </div>
+            <div class="resultados-info" id="resultados-info"></div>
+            <div id="lista-salidas-modal"></div>
+            <button class="btn-mas" id="btn-mas-salidas" onclick="verMasSalidas()" style="display:none;">Ver 10 más</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MODAL: DETALLE DE UN TRASLADO ══ -->
+<div class="modal-overlay" id="modal-detalle" style="z-index:250;" onclick="if(event.target===this)cerrarDetalle()">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h2 id="det-titulo">Detalle de la salida</h2>
+            <div class="modal-acciones">
+                <button class="btn-wa" onclick="enviarWASalida(DETALLE_ACTUAL)">WA</button>
+                <button class="modal-cerrar" onclick="cerrarDetalle()" aria-label="Cerrar">✕</button>
+            </div>
+        </div>
+        <div class="modal-body" id="det-body"></div>
+    </div>
+</div>
+
+<!-- ══ VISOR DE FOTOS ══ -->
+<div class="modal-overlay" id="lightbox" style="z-index:300; background:rgba(0,0,0,0.88);" onclick="cerrarLightbox()">
+    <img id="lightbox-img" alt="Foto" style="max-width:96vw; max-height:92vh; border-radius:12px; background:#fff;">
+</div>
+
+<script src="../assets/js/pages/dashboard.js?v=14.0"></script>
+<script src="../assets/js/core/config-aplicar.js?v=14.0"></script>
+</body>
+</html>

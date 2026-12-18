@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.R. — Gestión de Flota Total</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/pages/flota.css?v=14.0">
+</head>
+<body>
+
+<div class="container">
+    <div class="nav-header">
+        <a href="dashboard.html" class="btn-volver">← VOLVER AL PANEL</a>
+    </div>
+
+    <!-- ══ FORMULARIO REGISTRO / EDICIÓN ══ -->
+    <div class="card-form" id="contenedor-formulario">
+        <h2 id="titulo-form">🚚 Gestión de Carroza</h2>
+        <form id="form-carroza">
+            <div class="grid-form">
+                <div class="form-group">
+                    <label>Placa (ID Único)</label>
+                    <input type="text" id="placa" placeholder="PFO-147" required>
+                </div>
+                <div class="form-group">
+                    <label>Modelo / Marca</label>
+                    <input type="text" id="modelo" required placeholder="Ej: Mercedes Sprinter">
+                </div>
+                <div class="form-group">
+                    <label>Año</label>
+                    <input type="number" id="anio" placeholder="2020">
+                </div>
+                <div class="form-group">
+                    <label>Fecha Ingreso Empresa</label>
+                    <input type="date" id="fecha_ingreso_empresa">
+                </div>
+                <div class="form-group">
+                    <label>Conductor Asignado</label>
+                    <input type="text" id="conductor_asignado" placeholder="Nombre conductor">
+                </div>
+                <div class="form-group">
+                    <label>Sede Asignada</label>
+                    <select id="sede_asignada">
+                        <option value="">— Sin asignar —</option>
+                        <option>Valle Sur</option>
+                        <option>Valle Centro</option>
+                        <option>Valle Norte</option>
+                        <option>Risaralda</option>
+                        <option>Quindío</option>
+                        <option>Caldas</option>
+                        <option>Tolima Norte</option>
+                        <option>C/ Marca</option>
+                        <option>FUSA</option>
+                        <option>COMODIN</option>
+                        <option>CARTAGO</option>
+                        <option>POPAYAN</option>
+                        <option>GARZON</option>
+                        <option>MEDELLIN</option>
+                        <option>NEIVA</option>
+                        <option>PALMIRA</option>
+                        <option>TULUA</option>
+                        <option>BARRANQUILLA</option>
+                        <option>LIBANO</option>
+                        <option>GIRARDOT</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Kilometraje Inicial</label>
+                    <input type="number" id="kilometraje_inicial" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Kilometraje Actual</label>
+                    <input type="number" id="kilometraje_actual" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Estado</label>
+                    <select id="estado">
+                        <option value="Disponible">Disponible</option>
+                        <option value="En Servicio">En Servicio</option>
+                        <option value="En Taller">En Taller</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Último Mantenimiento</label>
+                    <input type="date" id="ultimo_mantenimiento">
+                </div>
+                <div class="form-group">
+                    <label>Próximo Mantenimiento</label>
+                    <input type="date" id="proximo_mantenimiento">
+                </div>
+                <div class="form-group full-width">
+                    <label>Observaciones</label>
+                    <textarea id="observaciones" rows="2" placeholder="Detalles adicionales..."></textarea>
+                </div>
+            </div>
+            <button type="submit" id="btn-guardar" class="btn-primario">GUARDAR EN SISTEMA</button>
+            <button type="button" id="btn-cancelar" class="btn-cancelar" onclick="cancelarEdicion()">CANCELAR EDICIÓN</button>
+        </form>
+    </div>
+
+    <!-- ══ INVENTARIO COMPLETO ══ -->
+    <div class="lista-carros">
+        <h2>Inventario Completo de Flota</h2>
+
+        <div class="filtros-wrap">
+            <select class="filtro-select-flota" id="filtro-sede" onchange="cargarFlota()">
+                <option value="">Todas las sedes</option>
+                <option>Valle Sur</option>
+                <option>Valle Centro</option>
+                <option>Valle Norte</option>
+                <option>Risaralda</option>
+                <option>Quindío</option>
+                <option>Caldas</option>
+                <option>Tolima Norte</option>
+                <option>C/ Marca</option>
+                <option>FUSA</option>
+                <option>COMODIN</option>
+                <option>CARTAGO</option>
+                <option>POPAYAN</option>
+                <option>GARZON</option>
+                <option>MEDELLIN</option>
+                <option>NEIVA</option>
+                <option>PALMIRA</option>
+                <option>TULUA</option>
+                <option>BARRANQUILLA</option>
+                <option>LIBANO</option>
+                <option>GIRARDOT</option>
+            </select>
+            <select class="filtro-select-flota" id="filtro-estado" onchange="cargarFlota()">
+                <option value="">Todos los estados</option>
+                <option>Disponible</option>
+                <option>En Servicio</option>
+                <option>En Taller</option>
+            </select>
+            <select class="filtro-select-flota" id="filtro-prestamo" onchange="cargarFlota()">
+                <option value="">Todos</option>
+                <option value="prestadas">Solo prestadas</option>
+                <option value="propias">Solo propias</option>
+            </select>
+            <span class="badge-total-flota" id="badge-total">0 vehículos</span>
+        </div>
+
+        <div style="overflow-x:auto;">
+            <table id="tabla-flota">
+                <thead>
+                    <tr>
+                        <th>Placa / Modelo</th>
+                        <th>Conductor</th>
+                        <th>KM Actual</th>
+                        <th>Sede Asignada</th>
+                        <th>Intercambio</th>
+                        <th>Mantenimientos</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-flota">
+                    <tr><td colspan="8" style="text-align:center; color:#94a3b8; padding:30px;">Cargando...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MODAL PRÉSTAMO ══ -->
+<div class="modal-overlay" id="modal-prestamo">
+    <div class="modal-box">
+        <div class="modal-titulo">🔄 Enviar en Préstamo</div>
+        <div class="modal-subtitulo" id="modal-prestamo-subtitulo">Selecciona la sede destino</div>
+
+        <label class="modal-label">Sede de intercambio (destino del préstamo)</label>
+        <select class="modal-select" id="modal-sede-destino" onchange="alCambiarSedeDestino()">
+            <option value="">— Seleccione sede —</option>
+            <option>Valle Sur</option>
+            <option>Valle Centro</option>
+            <option>Valle Norte</option>
+            <option>Risaralda</option>
+            <option>Quindío</option>
+            <option>Caldas</option>
+            <option>Tolima Norte</option>
+            <option>C/ Marca</option>
+            <option>FUSA</option>
+            <option>COMODIN</option>
+            <option>CARTAGO</option>
+            <option>POPAYAN</option>
+            <option>GARZON</option>
+            <option>MEDELLIN</option>
+            <option>NEIVA</option>
+            <option>PALMIRA</option>
+            <option>TULUA</option>
+            <option>BARRANQUILLA</option>
+            <option>LIBANO</option>
+            <option>GIRARDOT</option>
+        </select>
+
+        <label class="modal-label">Motivo del préstamo</label>
+        <input type="text" class="modal-input" id="modal-motivo-prestamo" placeholder="Ej: Refuerzo por alta demanda, Mantenimiento sede...">
+
+        <div class="modal-info-sede" id="modal-info-sede"></div>
+
+        <div class="modal-btns">
+            <button class="modal-btn-cancelar" onclick="cerrarModalPrestamo()">Cancelar</button>
+            <button class="modal-btn-ok" id="modal-btn-confirmar" onclick="confirmarPrestamo()" disabled>
+                CONFIRMAR PRÉSTAMO
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ MODAL DEVOLUCIÓN ══ -->
+<div class="modal-overlay" id="modal-devolucion">
+    <div class="modal-box devolucion">
+        <div class="modal-titulo">↩️ Devolver a Sede Original</div>
+        <div class="modal-subtitulo" id="modal-dev-subtitulo"></div>
+
+        <label class="modal-label">Observaciones de la devolución</label>
+        <input type="text" class="modal-input" id="modal-obs-devolucion" placeholder="Ej: Regresa tras refuerzo de temporada...">
+
+        <div class="modal-btns">
+            <button class="modal-btn-cancelar" onclick="cerrarModalDevolucion()">Cancelar</button>
+            <button class="modal-btn-ok devolucion" id="modal-btn-dev" onclick="confirmarDevolucion()">
+                CONFIRMAR DEVOLUCIÓN
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="../assets/js/core/config.js?v=14.0"></script>
+<script src="../assets/js/core/db.js?v=14.0"></script>
+<script src="../assets/js/pages/flota.js?v=14.0"></script>
+</body>
+</html>

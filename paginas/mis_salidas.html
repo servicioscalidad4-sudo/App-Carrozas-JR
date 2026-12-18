@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.R. — Mis Salidas</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/pages/mis_salidas.css?v=14.0">
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <a href="panel_conductor.html" class="btn-volver">←</a>
+        <h2>Mis Salidas Registradas</h2>
+    </div>
+    <div id="lista-salidas">
+        <div class="loader">Cargando registros...</div>
+    </div>
+</div>
+
+<!-- ── MODAL EDICIÓN ── -->
+<div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>✏️ Editar Salida</h3>
+            <button class="btn-cerrar" onclick="cerrarModal()">✕</button>
+        </div>
+
+        <input type="hidden" id="edit_id">
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Placa</label>
+                <input type="text" id="edit_placa" placeholder="CUM 597">
+            </div>
+            <div class="form-group">
+                <label>Hora de Salida</label>
+                <input type="time" id="edit_hora_salida">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Motivo de Salida</label>
+            <select id="edit_motivo">
+                <option value="RECOGIDA DE CUERPO">Recogida de Cuerpo</option>
+                  <option value="SEPELIO">Sepelio</option>
+                <option value="TRAMITES EMPRESARIAL">Trámites Empresarial</option>
+                <option value="TRASLADO">Traslado</option>
+                <option value="SERVICIO">Servicio</option>
+                <option value="OTRO">Otro</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Nombre del Fallecido</label>
+            <input type="text" id="edit_fallecido" placeholder="Nombre completo">
+        </div>
+
+        <div class="form-group">
+            <label>Clínica / Hospital / RSD</label>
+            <input type="text" id="edit_clinica" placeholder="Lugar de recogida">
+        </div>
+
+        <div class="form-group">
+            <label>Número de Prestación</label>
+            <input type="text" id="edit_prestacion" placeholder="N° prestación">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Origen</label>
+                <input type="text" id="edit_origen" placeholder="Ciudad origen">
+            </div>
+            <div class="form-group">
+                <label>Destino</label>
+                <input type="text" id="edit_destino" placeholder="Ciudad destino">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>KM Salida</label>
+                <input type="number" id="edit_km_salida" placeholder="278381">
+            </div>
+            <div class="form-group">
+                <label>Kit Carretera</label>
+                <select id="edit_kit">
+                    <option value="completo">Completo ✅</option>
+                    <option value="incompleto">Incompleto ⚠️</option>
+                    <option value="no-tiene">Sin Kit 🚨</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Observaciones</label>
+            <textarea id="edit_observaciones" placeholder="Sin novedades"></textarea>
+        </div>
+
+        <button class="btn-guardar" id="btnGuardar" onclick="guardarCambios()">
+            💾 Guardar Cambios
+        </button>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="../assets/js/core/config.js?v=14.0"></script>
+<script src="../assets/js/core/db.js?v=14.0"></script>
+<script src="../assets/js/pages/mis_salidas.js?v=14.0"></script>
+</body>
+</html>

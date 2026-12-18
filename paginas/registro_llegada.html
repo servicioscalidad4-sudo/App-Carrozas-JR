@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.R. — Registro de Llegada</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/pages/registro_llegada.css?v=14.0">
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h2>🏁 REGISTRO DE LLEGADA</h2>
+        <p id="conductor-header">CARGANDO...</p>
+    </div>
+
+    <div class="content">
+
+        <!-- 🆕 BANNER: llegada abierta directamente desde la campana del coordinador,
+             o desde el cierre manual de un servicio de otro conductor -->
+        <div id="banner-dirigido"></div>
+
+        <div class="section-title">Vehículo que Regresa</div>
+        <div class="grid-2">
+            <div>
+                <label>Placa de la Carroza</label>
+                <!-- 🔧 FIX: el selector arranca DESHABILITADO y con texto de
+                     "Cargando..." para que el conductor no le dé clic antes
+                     de tiempo y crea que no hay placas disponibles. Se
+                     habilita solo cuando cargarPlacas() termina de traer
+                     los datos reales (ver script). -->
+                <select id="placa" onchange="alSeleccionarPlaca()" disabled>
+                    <option value="">⏳ Cargando placas...</option>
+                </select>
+            </div>
+            <div>
+                <label>Recibido Por</label>
+                <input type="text" id="recibido_por" readonly style="background:#eefff4; font-weight:bold;">
+            </div>
+        </div>
+
+        <!-- 🆕 Aviso: el conductor no tiene ninguna salida propia sin cerrar -->
+        <div id="aviso-sin-placas-propias">
+            🚫 No tienes ningún servicio sin cerrar a tu nombre.
+        </div>
+
+        <!-- 🆕 Respaldo: permite ver todas las placas con salida abierta,
+             por si el nombre de la sesión no coincide exactamente con el
+             registrado en el Traslado, o si necesitas cerrar un servicio
+             que no salió a tu nombre. -->
+        <button type="button" id="btn-ver-todas" onclick="toggleVerTodas()">👁️ ¿No ves tu placa? Ver todos los servicios abiertos</button>
+
+        <div class="section-title">📍 Kilometraje y Hora de Llegada</div>
+        <div class="grid-2">
+            <div>
+                <label>Hora de Entrada</label>
+                <input type="time" id="hora_ingreso">
+            </div>
+            <div>
+                <label>KM de Salida (automático — editable)</label>
+                <input type="number" id="km_salida_display"
+                    placeholder="— se carga al elegir placa"
+                    oninput="corregirKmSalida()"
+                    style="background:#eefff4; font-weight:bold; color:#15803d;">
+            </div>
+        </div>
+        <div class="km-salida-hint" id="km-salida-hint" style="display:none;">
+            ✏️ Puedes corregir este valor si el KM automático no es el correcto.
+        </div>
+        <div class="grid-2">
+            <div>
+                <label>KM al Llegar</label>
+                <input type="number" id="km_ingreso"
+                    placeholder="Selecciona la placa primero"
+                    oninput="calcularTotal()"
+                    disabled
+                    style="background:#f1f5f9; color:#94a3b8; cursor:not-allowed;">
+            </div>
+            <div></div>
+        </div>
+
+        <label>Total KM Recorridos</label>
+
+        <!-- BANNER: cargando datos de salida -->
+        <div id="banner-esperar">
+            <div class="esp-titulo">⏳ Cargando datos de salida...</div>
+            <div class="esp-desc">
+                Espera un momento. El sistema está consultando el KM de salida de esta placa.<br>
+                <strong>No guardes hasta que aparezca el total de KM calculado.</strong>
+            </div>
+        </div>
+
+        <div class="total-km-card" id="total-km-card">
+            <div class="km-icon">🛣️</div>
+            <div class="km-info">
+                <div class="km-label">Kilómetros del servicio</div>
+                <div class="km-valor" id="total-km-display">— KM</div>
+                <div class="km-sub" id="km-sub-info">Selecciona la placa para calcular</div>
+            </div>
+        </div>
+        <input type="number" id="total_km" readonly style="display:none;">
+
+        <div class="section-title">Estado de Entrega</div>
+        <div class="estado-selector">
+            <label class="estado-opcion" id="est-orden" onclick="seleccionarEstado('orden')">
+                <input type="radio" name="estado" value="Todo En Orden">
+                <div class="est-icono">✅</div>
+                <div class="est-texto">
+                    <div class="est-titulo">Todo en orden</div>
+                    <div class="est-desc">La carroza regresa en perfectas condiciones</div>
+                </div>
+                <div class="est-check" id="check-orden"></div>
+            </label>
+            <label class="estado-opcion" id="est-novedad" onclick="seleccionarEstado('novedad')">
+                <input type="radio" name="estado" value="Con Novedad">
+                <div class="est-icono">⚠️</div>
+                <div class="est-texto">
+                    <div class="est-titulo">Con novedad</div>
+                    <div class="est-desc">Algún detalle menor a reportar en observaciones</div>
+                </div>
+                <div class="est-check" id="check-novedad"></div>
+            </label>
+            <label class="estado-opcion" id="est-averia" onclick="seleccionarEstado('averia')">
+                <input type="radio" name="estado" value="Con Avería">
+                <div class="est-icono">🔧</div>
+                <div class="est-texto">
+                    <div class="est-titulo">Con avería</div>
+                    <div class="est-desc">Falla mecánica o daño — describe en observaciones</div>
+                </div>
+                <div class="est-check" id="check-averia"></div>
+            </label>
+        </div>
+
+        <label>Observaciones Finales</label>
+        <textarea id="observaciones" rows="3" placeholder="¿Alguna novedad en el servicio?"></textarea>
+
+        <div id="progreso-steps">
+            <div id="step-carroza">⏳ Actualizando estado de carroza...</div>
+            <div id="step-llegada">⏳ Guardando registro de llegada...</div>
+            <div id="step-combustible-registro">⏳ Anexando estado de combustible al registro...</div>
+        </div>
+
+        <!-- ── CARD: COMBUSTIBLE ANTES/DESPUÉS DEL CIERRE (transparencia) ── -->
+        <div class="combustible-card" id="combustible-card">
+            <div class="cc-titulo">⛽ Combustible — Confirmación del Cierre</div>
+            <div class="cc-comparativa">
+                <div class="cc-bloque">
+                    <div class="cc-lbl">Antes de cerrar</div>
+                    <div class="cc-val" id="cc-antes-val">—</div>
+                    <div class="cc-sub" id="cc-antes-sub">—</div>
+                </div>
+                <div class="cc-flecha">➔</div>
+                <div class="cc-bloque">
+                    <div class="cc-lbl">Después de cerrar</div>
+                    <div class="cc-val" id="cc-despues-val">—</div>
+                    <div class="cc-sub" id="cc-despues-sub">—</div>
+                </div>
+            </div>
+            <div class="cc-detalle" id="cc-detalle">Calculando el descuento real de combustible...</div>
+        </div>
+
+        <div class="acciones">
+            <button class="btn-finalizar" id="btn-finalizar" onclick="finalizarServicio()" disabled>
+                ⏳ ESPERANDO DATOS DE KM...
+            </button>
+            <div id="bloque-wa" style="display:none;">
+                <button class="btn-wa" onclick="enviarWA()">💬 ENVIAR REPORTE POR WHATSAPP</button>
+            </div>
+            <!-- 🆕 Solo aparece cuando se llegó desde "Cerrar yo esta llegada y
+                 continuar" en registro_salida.html (retorno_salida=1) y el
+                 cierre ya se guardó correctamente. Regresa a la salida propia
+                 con la misma placa ya seleccionada, sin bloqueo. -->
+            <div id="bloque-continuar-salida" style="display:none;">
+                <button class="btn-continuar-salida" onclick="continuarConSalida()">➡️ CONTINUAR CON MI REGISTRO DE SALIDA</button>
+            </div>
+            <button class="btn-volver" onclick="irAtras()">← Volver</button>
+        </div>
+
+    </div>
+</div>
+
+<script src="../assets/js/core/config.js?v=14.0"></script>
+<script src="../assets/js/core/db.js?v=14.0"></script>
+<script src="../assets/js/pages/registro_llegada.js?v=14.0"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.R. — Panel Parque Automotor</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="../assets/css/pages/panel_automotor.css?v=14.0">
+</head>
+<body>
+
+<!-- ── SISTEMA DE NOTIFICACIÓN PUSH: ALERTAS CRÍTICAS ── -->
+<div class="push-overlay" id="push-overlay" onclick="cerrarPush()"></div>
+<div class="push-notif" id="push-notif">
+    <button class="push-close-btn" onclick="cerrarPush()" title="Cerrar">✕</button>
+    <div class="push-barra-top"></div>
+    <div class="push-header">
+        <div class="push-icono">🚨</div>
+        <div class="push-app-info"><div class="push-app-name">J.R. Carrozas</div></div>
+    </div>
+    <div class="push-titulo" id="push-titulo-txt">Alertas Críticas</div>
+    <div id="push-alertas-body"></div>
+    <button class="push-btn-ver" onclick="cerrarPush()">Entendido</button>
+</div>
+
+<!-- ── PANEL INDIVIDUAL DE CARROZA (bottom sheet) ── -->
+<div class="veh-overlay" id="veh-overlay" onclick="cerrarPanelCarroza()"></div>
+<div class="veh-sheet" id="veh-sheet">
+    <div class="veh-sheet-head">
+        <div>
+            <h2 id="vmPlaca">—</h2>
+            <div class="sub" id="vmSub">—</div>
+        </div>
+        <button onclick="cerrarPanelCarroza()" title="Cerrar">✕</button>
+    </div>
+    <div class="veh-sheet-body" id="vmBody">
+        <div style="text-align:center;padding:40px 0;color:var(--gris);">Cargando información de la carroza...</div>
+    </div>
+</div>
+
+<header>
+    <div class="logo-small">J.R. PARQUE AUTOMOTOR</div>
+    <div class="header-actions">
+        <button class="btn-bell" onclick="mostrarAlertas()" title="Alertas">
+            🔔
+            <div id="badge-alertas" class="badge-rojo" style="top:-6px; right:-6px; min-width:20px; height:20px; font-size:10px;">0</div>
+        </button>
+        <button onclick="cerrarSesion()" class="btn-salir">SALIR</button>
+    </div>
+</header>
+
+<div class="welcome-box">
+    <h1 id="txt-nombre">Hola...</h1>
+    <p>Vista 360° de la flota</p>
+    <div class="clock" id="clockTxt">—</div>
+</div>
+
+<!-- ── CENTRO DE CONTROL EN TIEMPO REAL ── -->
+<div class="monitor-mini cc-card">
+    <div class="cc-pulse-row">
+        <span class="cc-pulse"></span>
+        <span class="txt">CENTRO DE CONTROL EN TIEMPO REAL</span>
+    </div>
+    <div class="cc-grid">
+        <div class="cc-stat"><div class="num" id="ccDisponibles">—</div><div class="lbl">Disponibles</div></div>
+        <div class="cc-stat"><div class="num" id="ccServicio">—</div><div class="lbl">En servicio</div></div>
+        <div class="cc-stat"><div class="num" id="ccTaller">—</div><div class="lbl">En taller</div></div>
+        <div class="cc-stat"><div class="num" id="ccCombustibleHoy">—</div><div class="lbl">Galones hoy</div></div>
+        <div class="cc-stat"><div class="num" id="ccTrasladosHoy">—</div><div class="lbl">Traslados hoy</div></div>
+        <div class="cc-stat"><div class="num" id="ccAlertas">—</div><div class="lbl">Alertas activas</div></div>
+    </div>
+    <button class="cc-alert-btn" onclick="mostrarAlertas()">🚨 <span id="ccAlertTxt">0 alertas críticas</span></button>
+</div>
+
+<!-- ── MENÚ DE ACCESOS — mismo agrupamiento que el sidebar original ── -->
+<div class="menu-group-label">Operación</div>
+<div class="menu-conductor">
+    <a href="registro_salida.html" class="card-condu"><i>🚚</i><span>Nueva salida</span></a>
+    <a href="registro_llegada.html" class="card-condu"><i>🏁</i><span>Llegadas</span></a>
+    <a href="javascript:void(0)" onclick="irASeccion('flotaSection')" class="card-condu"><i>🚐</i><span>Carrozas</span></a>
+    <a href="javascript:void(0)" onclick="mostrarConductores()" class="card-condu"><i>🧑‍✈️</i><span>Conductores</span></a>
+    <a href="javascript:void(0)" onclick="mostrarTraslados()" class="card-condu"><i>📋</i><span>Traslados</span></a>
+    <a href="inspeccion.html" class="card-condu">
+        <div id="badge-checklist" class="badge-rojo" onclick="event.preventDefault(); event.stopPropagation(); mostrarNovedadesChecklist();" style="cursor:pointer;">0</div>
+        <i>📝</i><span>Entrega Vehículos</span>
+    </a>
+</div>
+
+<div class="menu-group-label">Mantenimiento</div>
+<div class="menu-conductor">
+    <a href="tanqueo.html" class="card-condu" style="border-color:var(--naranja);"><i>⛽</i><span>Combustible</span></a>
+    <a href="javascript:void(0)" onclick="mostrarAverias()" class="card-condu" style="border-color:var(--rojo);">
+        <div id="badge-averias" class="badge-rojo">0</div>
+        <i>⚠️</i><span>Averías</span>
+    </a>
+    <a href="taller.html" class="card-condu" style="border-color:var(--cian);"><i>🔧</i><span>Taller</span></a>
+    <a href="javascript:void(0)" onclick="mostrarDocumentacion()" class="card-condu"><i>📄</i><span>Documentación</span></a>
+</div>
+
+<div class="menu-group-label">Gestión</div>
+<div class="menu-conductor">
+    <a href="javascript:void(0)" onclick="irASeccion('kpiSection')" class="card-condu"><i>📊</i><span>Indicadores</span></a>
+    <a href="javascript:void(0)" onclick="irASeccion('reportesSection')" class="card-condu"><i>📁</i><span>Reportes</span></a>
+</div>
+
+<!-- ── KPIs ── -->
+<div class="monitor-mini" id="kpiSection">
+    <h2>Indicadores Clave</h2>
+    <div class="kpi-grid" id="kpiGrid"></div>
+</div>
+
+<!-- ── GRÁFICOS ── -->
+<div class="monitor-mini">
+    <h2>Indicadores Operativos</h2>
+    <div class="chart-tabs" id="chartTabs">
+        <div class="chart-tab active" data-chart="combustible">Combustible 12m</div>
+        <div class="chart-tab" data-chart="disponibilidad">Disponibilidad</div>
+        <div class="chart-tab" data-chart="ranking">Ranking Km</div>
+        <div class="chart-tab" data-chart="averias">Averías</div>
+        <div class="chart-tab" data-chart="regional">Traslados x Regional</div>
+    </div>
+    <div id="chart-combustible"><div class="chart-sub">Galones consumidos vs. valor gastado</div><div class="chart-box"><canvas id="chartCombustible12m"></canvas></div></div>
+    <div id="chart-disponibilidad" style="display:none;"><div class="chart-sub">Estado actual de la flota</div><div class="chart-box"><canvas id="chartDisponibilidad"></canvas></div></div>
+    <div id="chart-ranking" style="display:none;"><div class="chart-sub">Top carrozas por kilometraje</div><div class="chart-box"><canvas id="chartRankingKm"></canvas></div></div>
+    <div id="chart-averias" style="display:none;"><div class="chart-sub">Últimos 90 días</div><div class="chart-box"><canvas id="chartAverias"></canvas></div></div>
+    <div id="chart-regional" style="display:none;"><div class="chart-sub">Mes en curso</div><div class="chart-box"><canvas id="chartTrasladosRegional"></canvas></div></div>
+</div>
+
+<!-- ── LISTAS DE MONITOREO ── -->
+<div class="monitor-mini">
+    <h2>Averías en Curso <button class="btn-ver-todo" onclick="mostrarAverias()">VER TODO</button></h2>
+    <table><tbody id="tabla-averias"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+</div>
+
+<div class="monitor-mini">
+    <h2>Novedades en Entrega de Vehículos <button class="btn-ver-todo" onclick="mostrarNovedadesChecklist()">VER TODO</button></h2>
+    <table><tbody id="tabla-checklist"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+</div>
+
+<div class="monitor-mini">
+    <h2>Traslados Recientes <button class="btn-ver-todo" onclick="mostrarTraslados()">VER TODO</button></h2>
+    <table><tbody id="tabla-traslados"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+</div>
+
+<div class="monitor-mini">
+    <h2>Tanqueos Recientes <button class="btn-ver-todo" onclick="mostrarTanqueos()">VER TODO</button></h2>
+    <table><tbody id="tabla-tanqueos"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+</div>
+
+<div class="monitor-mini">
+    <h2>Mantenimientos Pendientes <button class="btn-ver-todo" onclick="mostrarDocumentacion()">VER TODO</button></h2>
+    <table><tbody id="tabla-mantenimientos"><tr><td style="text-align:center;">Cargando...</td></tr></tbody></table>
+</div>
+
+<!-- ── FLOTA COMPLETA ── -->
+<div class="monitor-mini" id="flotaSection">
+    <h2>Estado de Flota General</h2>
+    <input type="text" class="fleet-search" id="fleetSearch" placeholder="Buscar placa, regional o estado...">
+    <div id="fleetList"><div class="fleet-empty">Cargando flota...</div></div>
+    <button class="btn-ver-todo" id="btnToggleFlota" style="width:100%; margin-top:10px; padding:10px; display:none;" onclick="toggleFlotaExpandida()">Ver todas las carrozas</button>
+</div>
+
+<!-- ── EXPORTAR REPORTES ── -->
+<div class="monitor-mini" id="reportesSection">
+    <h2>Exportar Reportes</h2>
+    <select class="export-select" id="exportDataset">
+        <option value="flota">Flota</option>
+        <option value="traslados">Traslados</option>
+        <option value="tanqueos">Tanqueos</option>
+        <option value="averias">Averías</option>
+        <option value="mantenimientos">Mantenimientos</option>
+    </select>
+    <div class="export-date-row">
+        <div class="export-date-field">
+            <label for="exportFechaDesde">Desde</label>
+            <input type="date" id="exportFechaDesde">
+        </div>
+        <div class="export-date-field">
+            <label for="exportFechaHasta">Hasta</label>
+            <input type="date" id="exportFechaHasta">
+        </div>
+    </div>
+    <button type="button" class="export-date-clear" onclick="limpiarFechasExport()">Limpiar fechas</button>
+    <select class="export-select" id="exportPlacaFiltro" style="margin-bottom:8px;">
+        <option value="">Todas las placas</option>
+    </select>
+    <select class="export-select" id="exportRegionalFiltro" style="margin-bottom:8px;">
+        <option value="">Todas las regionales</option>
+    </select>
+    <select class="export-select" id="exportConductorFiltro" style="margin-bottom:8px;">
+        <option value="">Todos los conductores</option>
+    </select>
+    <select class="export-select" id="exportFormaPagoFiltro" style="margin-bottom:8px; display:none;">
+        <option value="">Todas las formas de pago</option>
+    </select>
+    <div class="export-hint">Los filtros de arriba son opcionales y se combinan entre sí. Si los dejas vacíos, se exporta todo el dataset elegido. El rango de fechas filtra por la fecha de cada registro (traslado, tanqueo, avería o mantenimiento); no aplica al dataset "Flota", que es una foto del estado actual. "Flota" también respeta el buscador de la lista de flota más arriba.</div>
+    <div class="export-actions">
+        <button class="btn-export btn-csv" onclick="exportarDatos('csv')">⬇️ CSV</button>
+        <button class="btn-export btn-excel" onclick="exportarDatos('excel')">⬇️ Excel</button>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div class="monitor-mini" style="text-align:center; margin-bottom:30px;">
+    <div style="font-size:10px; color:#94a3b8; font-weight:600; text-transform:uppercase;">Diseñado & Desarrollado por</div>
+    <div style="font-size:15px; font-weight:800; color:#001a70; margin-top:4px;">Zaider J. Buitrago A.</div>
+    <div style="font-size:10px; color:#a5b4fc; font-weight:700; margin-top:7px;">J.R. CARROZAS © 2026</div>
+</div>
+
+<!-- Conector real de la app (mismo que usan panel_conductor / panel_coordinador / dashboard) -->
+<script src="../assets/js/core/config.js?v=14.0"></script>
+<script src="../assets/js/core/db.js?v=14.0"></script>
+<script src="../assets/js/pages/panel_automotor.1.js?v=14.0"></script>
+<script src="../assets/js/pages/panel_automotor.2.js?v=14.0"></script>
+</body>
+</html>
